@@ -1,6 +1,6 @@
-# Trailhead: the parking-booking design system
+# Trailhead: Architectural Park Wayfinding
 
-One visual system for every park that runs this software, in any country: a community lot, a scenic area, or a national park. A deployment sets itself up with **four build-time variables and the server's `PARK_TIME_ZONE`**. It never forks CSS or code.
+One visual system for every park that runs this software, in any country: a community lot, a scenic area, or a national park. Trailhead draws from **Swiss Alpine and Japanese National Park signage, NPS Unigrid typography, and tactile gate permits**. A deployment sets itself up with **four build-time variables and the server's `PARK_TIME_ZONE`**. It never forks CSS or code.
 
 - Tokens: [`src/tokens.css`](src/tokens.css) (`--np-*`). This file is the single source of truth.
 - Live preview: [`preview.html`](preview.html). Open it in a browser and switch biome presets.
@@ -8,25 +8,28 @@ One visual system for every park that runs this software, in any country: a comm
 
 ## Principles
 
-1. **Readable outdoors.** Visitors book on a phone at a trailhead in full sun, often one-handed with a weak signal. Body text is 15px with no thin weights. Tap targets are at least 48px. Every text pairing passes WCAG AA, and body ink passes AAA (table below).
-2. **Look like park signage, not SaaS.** Visitors already know the dark routed-wood signboard with cream lettering. It becomes the page header, the admin sidebar and the login screen. Surfaces are flat, with 1px lines instead of shadows.
-3. **Each park changes one thing.** A park picks a biome preset, which swaps six brand tokens. Status colors, neutrals, type and spacing are shared by every deployment, so gate staff and admins read every park the same way.
+1. **Readable outdoors.** Visitors book on a phone at a trailhead in full sun, often one-handed with a weak signal. Body text is 15px with no thin weights. Tap targets are at least 48px. Every text pairing passes WCAG AA, and brand, signboard, and primary/secondary body ink pass AAA (tables below).
+2. **Architectural park signage, not generic SaaS.** Visitors already recognize deep cedar, canyon, slate, or coastal enamel signboards with warm cream lettering and brass/mineral accents. The signboard grounds the page header, admin sidebar, and login screen, accented with subtle architectural hairlines and quiet topographic contour lines. Content surfaces sit on mineral stone paper with crisp 1px structural rules rather than heavy drop shadows.
+3. **Each park changes one thing.** A park picks a biome preset, which swaps six biome tokens (`brand`, `brand-strong`, `brand-soft`, `sign`, `on-sign-muted`, `sign-accent`). Status colors, mineral stone neutrals, type, spacing, and motion are shared by every deployment, so gate staff and admins read every park the same way.
 4. **Use system fonts only.** Google Fonts is blocked in mainland China, and a CJK, Thai or Arabic web font costs megabytes on a trailhead connection. The generic stack names no script-specific face. Both apps keep `<html lang>` in sync with the chosen language, and the browser uses it to pick the right Japanese, Korean, Thai, Cyrillic or Arabic fallback. Only `zh-CN` names its faces (PingFang SC → Hiragino Sans GB → Microsoft YaHei), so Chinese text never borrows Japanese glyph forms.
-5. **Never show status by color alone.** Every status has a text label (`预约成功` / `已取消`), and the pass header shows the label as well as the color.
-6. **Make the pass look like a permit.** The success page is a paper permit with a status band, the park name, the QR, a tear line and the number plate in an outlined plate box. Staff check it from a car window in a couple of seconds.
+5. **Never show status by color alone.** Every status has a text label (`预约成功` / `已取消`), capacity bars pair numeric counts with color, and the pass header shows the label alongside the status band.
+6. **Make the pass look like a tactile gate permit.** The success page is a crisp paper permit with a status band, the park name, a framed QR scanner zone with corner brackets, a notched tear line, and the license plate set in an outlined plate box. Gate staff verify it from a car window in two seconds.
+7. **Deliberate, restrained motion.** Transitions animate explicit properties only (`background-color`, `border-color`, `transform`, `opacity`) using `--np-ease` and `--np-duration-fast`/`--np-duration`. Never write `transition: all`, and always honor `@media (prefers-reduced-motion: reduce)`.
 
 ## Tokens
 
 ### Brand (varies per park)
 
-| Token | forest (default) | canyon | glacier | coast | Used for |
+| Token | forest (default — Deep Cedar & Moss) | canyon | glacier | coast | Used for |
 |---|---|---|---|---|---|
-| `--np-brand` | `#2f5d3a` | `#7b4a2d` | `#245c7a` | `#1e6b66` | Primary buttons, selection, links |
-| `--np-brand-strong` | `#244a2e` | `#623a23` | `#1b4a63` | `#175651` | Hover and pressed states |
-| `--np-brand-soft` | `#e6eee7` | `#f3eae3` | `#e3eef3` | `#e1f0ee` | Selected tiles, availability panel, table hover |
-| `--np-sign` | `#1f3527` | `#3b271b` | `#17323f` | `#133b38` | Signboard header, admin sidebar, login screen |
-| `--np-on-sign` | `#f3eedf` | same | same | same | Text on the signboard |
-| `--np-on-sign-muted` | `#c9c2ae` | same | same | same | Secondary text on the signboard |
+| `--np-brand` | `#23533a` | `#824426` | `#1c5373` | `#175e5a` | Primary buttons, active selection, links |
+| `--np-brand-strong` | `#193e2b` | `#63331b` | `#133e57` | `#104744` | Hover and pressed states |
+| `--np-brand-soft` | `#e6f0ea` | `#f5ebe4` | `#e4eff5` | `#e2f1ef` | Selected tiles, availability panel, table hover |
+| `--np-sign` | `#14261c` | `#2c1b12` | `#112531` | `#0f2928` | Signboard header, admin sidebar, login screen |
+| `--np-on-sign` | `#f5f0e2` | same | same | same | Primary cream lettering on the signboard |
+| `--np-on-sign-muted` | `#b8c2b6` | `#cbbba8` | `#b3c4ce` | `#afc4c2` | Secondary text on the signboard |
+| `--np-sign-accent` | `#d4b886` | `#e0b483` | `#9ecae1` | `#9fd0c7` | Architectural rule accents, active markers on signboards |
+| `--np-on-brand` | `#ffffff` | same | same | same | Text on `--np-brand` / `--np-brand-strong` fills |
 
 Which preset fits which park:
 - **forest**: woodland and mountain parks such as Wuyishan, Giant Panda, Great Smoky Mountains or the Black Forest, and community green space.
@@ -38,35 +41,38 @@ Which preset fits which park:
 
 | State | Foreground | Soft background | Contrast | Meaning |
 |---|---|---|---|---|
-| success | `#276b43` | `#e5f1e8` | 5.5:1 | 预约成功, lots available |
-| warning | `#8a5a00` | `#fbf0d9` | 5.2:1 | Caution, form hints |
-| danger | `#b42318` | `#fbe9e7` | 5.6:1 | Lot full, errors, cancel action |
-| neutral | `#5f635a` | `#eceee9` | 5.3:1 | 已取消, inactive |
+| success | `#1f663e` | `#e4f2e9` | 6.0:1 | 预约成功, lots available |
+| warning | `#8c5500` | `#fcf1db` | 5.5:1 | Caution, low capacity, form hints |
+| danger | `#b42318` | `#fdebe9` | 5.7:1 | Lot full, errors, cancel action |
+| neutral | `#545b55` | `#ecefe9` | 6.0:1 | 已取消, inactive |
 
-### Ground and ink
+### Ground, surface, lines and ink (mineral stone)
 
-The neutrals are lichen grey, tinted slightly green rather than a dead mid-grey or a cream.
+The neutrals are cool mineral stone rather than sterile mid-grey or heavy beige.
 
-| Token | Value | On white | On paper |
-|---|---|---|---|
-| `--np-paper` (page) | `#f1f3ef` | n/a | n/a |
-| `--np-surface` (cards) | `#fff` | n/a | n/a |
-| `--np-sunken` (tracks, keyboard) | `#e4e8e1` | n/a | n/a |
-| `--np-line` | `#d9ddd5` | n/a | n/a |
-| `--np-ink` | `#1b201c` | 16.5:1 | 14.8:1 |
-| `--np-ink-2` | `#454b45` | 9.0:1 | 8.0:1 |
-| `--np-ink-3` | `#646a62` | 5.6:1 | 5.0:1 |
+| Token | Value | On white | On paper | Role |
+|---|---|---|---|---|
+| `--np-paper` | `#f4f5f2` | n/a | n/a | Page ground |
+| `--np-surface` | `#ffffff` | n/a | n/a | Cards, form panels, permit body |
+| `--np-surface-subtle` | `#f8f9f6` | n/a | n/a | Table headers, utility keys, recessed insets |
+| `--np-sunken` | `#e6e9e3` | n/a | n/a | Progress tracks, plate keyboard tray |
+| `--np-line` | `#dde1d9` | n/a | n/a | 1px structural hairlines |
+| `--np-line-strong` | `#c8cec3` | n/a | n/a | Emphasized borders, tactile key bevels |
+| `--np-ink` | `#141915` | 17.8:1 (AAA) | 16.3:1 (AAA) | Primary text and plates |
+| `--np-ink-2` | `#424943` | 9.3:1 (AAA) | 8.5:1 (AAA) | Secondary labels and metadata |
+| `--np-ink-3` | `#5e665f` | 5.9:1 (AA) | 5.4:1 (AA) | Captions, muted helpers |
 
-White on `--np-brand` measures forest 7.6, canyon 7.3, glacier 7.3 and coast 6.3. Cream on `--np-sign` is at least 10.6:1 in every preset.
+White on `--np-brand` measures forest **8.9:1**, canyon **7.5:1**, glacier **8.3:1**, and coast **7.5:1** (all AAA). Cream (`--np-on-sign`) on `--np-sign` is at least **13.5:1** in every preset, `--np-on-sign-muted` on `--np-sign` is at least **8.4:1**, and `--np-sign-accent` on `--np-sign` is at least **8.3:1**.
 
-### Type, space, shape
+### Type, space, shape and motion
 
 | Group | Tokens |
 |---|---|
-| Size | `--np-text-xs` 12, `-sm` 13, `-md` 15 (body), `-lg` 17, `-xl` 22 (titles), `-2xl` 30 (availability count) |
+| Size | `--np-text-xs` 12, `-sm` 13, `-md` 15 (body), `-lg` 18, `-xl` 24 (titles), `-2xl` 36 (availability display count) |
 | Space (4px grid) | `--np-space-1…6` = 4, 8, 12, 16, 24, 32 |
-| Radius | `-sm` 4 (plate box), `-md` 8 (buttons, tiles), `-lg` 12 (cards) |
-| Other | `--np-shadow` (admin cards only), `--np-tap` 48px |
+| Radius | `-sm` 4 (plate box), `-md` 8 (buttons, tiles, keys), `-lg` 14 (cards, permits) |
+| Elevation & overlays | `--np-shadow`, `--np-shadow-raised`, `--np-on-sign-line`, `--np-on-sign-wash`, `--np-on-sign-active`, `--np-tap` 48px |
+| Motion | `--np-ease: cubic-bezier(0.22, 1, 0.36, 1)`, `--np-duration-fast: 150ms`, `--np-duration: 210ms` |
 
 Numbers that line up (counts, dates, phone numbers, plates) use `font-variant-numeric: tabular-nums`. Plates get `letter-spacing: 0.08em`.
 
@@ -88,14 +94,14 @@ VITE_SITE_NAME=武夷山国家公园 VITE_SITE_NAME_EN='Wuyishan National Park' 
 | Variable | Effect |
 |---|---|
 | `VITE_REGION` | Phone format only. `cn` (default): 11-digit mainland mobile. `intl`: a phone number with country code (E.164). Plate entry is not build-time: it follows each lot's **Country/Region**, set in the admin console (see below) |
-| `VITE_SITE_NAME` | Eyebrow above the H5 titles, the admin login heading, and the browser tab titles |
+| `VITE_SITE_NAME` | Site label on the H5 signboard, the admin login heading, and the browser tab titles |
 | `VITE_SITE_NAME_EN` | Site name shown when the visitor picks English. Falls back to `VITE_SITE_NAME` |
 | `VITE_PARK_THEME` | `forest` \| `canyon` \| `glacier` \| `coast`. Sets `<html data-park>` |
 | `PARK_TIME_ZONE` (backend process) | The park's clock, an IANA zone id, for example `PARK_TIME_ZONE=Pacific/Auckland`. "Today" for booking checks and availability, audit timestamps and JSON dates all follow it. Unset, it defaults to `Asia/Shanghai` — neither the host zone nor the POSIX `TZ` is used. The H5 asks the server for the park's date, so the phone's clock never decides "today" |
 
 The variables never change the API contract, the gate QR payload (`{车牌号,手机号,停车场,日期}`, whose keys stay Chinese because gate scanners parse them), or the mobile `/mobile/` + `/prod-api` layout.
 
-**Adding a preset** means adding one `:root[data-park="…"]` block to `tokens.css` with four hex values (`brand`, `brand-strong`, `brand-soft`, `sign`). Keep white on `brand` at 4.5:1 or higher and cream on `sign` at 7:1 or higher. The preview page shows both ratios live.
+**Adding a preset** means adding one `:root[data-park="…"]` block to `tokens.css` with six hex values (`brand`, `brand-strong`, `brand-soft`, `sign`, `on-sign-muted`, `sign-accent`). Keep white on `brand` at 4.5:1 or higher (7:1+ preferred) and cream, muted text, and accent on `sign` at 7:1 or higher. The preview page shows all ratios live.
 
 ## Worldwide
 
@@ -113,7 +119,8 @@ The variables never change the API contract, the gate QR payload (`{车牌号,�
 ## Rules for components
 
 - Style through `--np-*` tokens, or through the `--van-*` / `--el-*` / `--cp-*` aliases mapped from them. Never write a literal hex value in a view. The one exception is the fallback inside `var(--np-x, #…)` in `packages/ui` components, which keeps them usable without the token file.
-- Don't use `color-mix()` in the public H5, because older Android WebViews inside WeChat lack it. The admin console uses it to build Element Plus's tint ramp.
+- Don't use `color-mix()` in `tokens.css`, `PlateKeyboard.vue`, or the public H5, because older Android WebViews inside WeChat lack it. The admin console uses it to build Element Plus's tint ramp.
+- Never use `transition: all`. Animate explicit properties with `--np-ease` and `--np-duration-fast` / `--np-duration`, and include `@media (prefers-reduced-motion: reduce)`.
 - Destructive actions use plain danger buttons, never brand-primary ones.
 - Keep one accent per screen. The four admin dashboard counters share the brand color because they are the same kind of number.
 

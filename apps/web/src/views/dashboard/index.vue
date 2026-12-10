@@ -1,113 +1,154 @@
 <template>
   <div class="dashboard">
-    <div class="stat-row">
-      <div class="stat-card">
-        <div class="stat-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <section class="kpi-ledger" :aria-label="t('nav.dashboard')">
+      <div class="kpi-cell kpi-cell--primary">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ t('dashboard.todayBooking') }}</span>
+          <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
         </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ sum(statistic.todayBooking) }}</span>
-          <span class="stat-label">{{ t('dashboard.todayBooking') }}</span>
-        </div>
+        <div class="kpi-value">{{ formatCount(sum(statistic.todayBooking)) }}</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ sum(statistic.weekBooking) }}</span>
-          <span class="stat-label">{{ t('dashboard.weekBooking') }}</span>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-        </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ sum(statistic.monthBooking) }}</span>
-          <span class="stat-label">{{ t('dashboard.monthBooking') }}</span>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ sum(statistic.yearBooking) }}</span>
-          <span class="stat-label">{{ t('dashboard.yearBooking') }}</span>
-        </div>
-      </div>
-    </div>
 
-    <div class="content-row">
-      <div class="content-card today-card">
-        <div class="card-head">
-          <span class="card-title">{{ t('dashboard.todayParkBookings') }}</span>
-          <el-date-picker v-model="date" type="datetime" :placeholder="t('dashboard.selectDatePlaceholder')"
-            size="small" @change="loadStatistic" />
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ t('dashboard.weekBooking') }}</span>
+          <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
         </div>
-        <el-table :data="statistic.todayBooking" size="small" :empty-text="t('dashboard.noBookingsToday')" class="inner-table">
-          <el-table-column prop="park" :label="t('dashboard.park')" />
-          <el-table-column prop="booking" :label="t('dashboard.bookingCount')" width="120">
+        <div class="kpi-value">{{ formatCount(sum(statistic.weekBooking)) }}</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ t('dashboard.monthBooking') }}</span>
+          <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20V10" />
+            <path d="M18 20V4" />
+            <path d="M6 20v-4" />
+          </svg>
+        </div>
+        <div class="kpi-value">{{ formatCount(sum(statistic.monthBooking)) }}</div>
+      </div>
+
+      <div class="kpi-cell">
+        <div class="kpi-head">
+          <span class="kpi-label">{{ t('dashboard.yearBooking') }}</span>
+          <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <div class="kpi-value">{{ formatCount(sum(statistic.yearBooking)) }}</div>
+      </div>
+    </section>
+
+    <section class="workspace-row">
+      <div class="panel today-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">{{ t('dashboard.todayParkBookings') }}</h2>
+          <el-date-picker
+            v-model="date"
+            type="datetime"
+            :placeholder="t('dashboard.selectDatePlaceholder')"
+            class="benchmark-picker"
+            @change="loadStatistic"
+          />
+        </div>
+        <el-table
+          :data="statistic.todayBooking"
+          :empty-text="t('dashboard.noBookingsToday')"
+          class="inner-table"
+        >
+          <el-table-column prop="park" :label="t('dashboard.park')" min-width="160" />
+          <el-table-column prop="booking" :label="t('dashboard.bookingCount')" width="210">
             <template #default="{ row }">
-              <span class="booking-count">{{ row.booking }}</span>
+              <div class="booking-meter">
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill" :style="{ width: bookingBarWidth(row.booking) }" />
+                </div>
+                <span class="booking-count">{{ formatCount(row.booking) }}</span>
+              </div>
             </template>
           </el-table-column>
         </el-table>
       </div>
 
-      <div class="content-card park-card">
-        <div class="card-head">
-          <span class="card-title">{{ t('dashboard.parkOverview') }}</span>
+      <div class="panel park-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">{{ t('dashboard.parkOverview') }}</h2>
         </div>
-        <div class="park-list">
+        <div v-if="parks.length" class="park-list">
           <div v-for="p in parks" :key="p.id" class="park-item">
-            <div class="park-name">{{ p.name }}</div>
-            <div class="park-detail">
+            <div class="park-top">
+              <span class="park-name">{{ p.name }}</span>
+              <span class="park-time">{{ formatOpenHours(p.openTime, p.closeTime) }}</span>
+            </div>
+            <div class="park-bottom">
+              <div class="capacity-track" aria-hidden="true">
+                <div
+                  class="capacity-fill"
+                  :class="capacityTone(p)"
+                  :style="{ width: occupancyWidth(p) }"
+                />
+              </div>
               <div class="park-slots">
-                <span class="slot-available" :class="{ full: (p.leftLotNum ?? 0) === 0 }">
+                <span class="slot-available" :class="capacityTone(p)">
                   {{ p.leftLotNum ?? 0 }}
                 </span>
                 <span class="slot-sep">/</span>
-                <span class="slot-total">{{ p.lotNum }}</span>
+                <span class="slot-total">{{ p.lotNum ?? 0 }}</span>
                 <span class="slot-label">{{ t('dashboard.available') }}</span>
               </div>
-              <div class="park-time">{{ p.openTime ?? '—' }} ~ {{ p.closeTime ?? '—' }}</div>
             </div>
           </div>
-          <el-empty v-if="!parks.length" :description="t('dashboard.noParks')" :image-size="48" />
         </div>
+        <el-empty v-else :description="t('dashboard.noParks')" :image-size="48" />
       </div>
-    </div>
+    </section>
 
-    <div class="content-card history-card">
-      <div class="card-head">
-        <span class="card-title">{{ t('dashboard.recentBookings') }}</span>
-        <span class="card-sub">{{ t('dashboard.recent10Bookings') }}</span>
+    <section class="panel history-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">{{ t('dashboard.recentBookings') }}</h2>
+        <span class="panel-meta">{{ t('dashboard.recent10Bookings') }}</span>
       </div>
-      <div v-if="bookings.length" class="booking-list">
-        <div v-for="item in bookings" :key="item.id" class="booking-row">
-          <div class="booking-plate">{{ item.carPlate }}</div>
-          <div class="booking-info">
-            <span>{{ item.park }}</span>
-            <span class="dot">&middot;</span>
-            <span>{{ item.bookingDate }}</span>
-            <span class="dot">&middot;</span>
-            <span class="booking-phone">{{ item.cellPhone }}</span>
+
+      <div v-if="bookings.length" class="ledger">
+        <div class="ledger-head" aria-hidden="true">
+          <span>{{ t('booking.carPlate') }}</span>
+          <span>{{ t('booking.park') }}</span>
+          <span>{{ t('booking.bookingDate') }}</span>
+          <span>{{ t('booking.phone') }}</span>
+          <span>{{ t('common.status') }}</span>
+          <span class="ledger-right">{{ t('booking.bookingTime') }}</span>
+        </div>
+        <div v-for="item in bookings" :key="item.id" class="ledger-row">
+          <div class="ledger-plate">
+            <span class="plate-stamp">{{ item.carPlate }}</span>
           </div>
-          <el-tag size="small" :type="tagTypeFor(item.status)" round>
-            {{ displayFor(item.status).label }}
-          </el-tag>
-          <div class="booking-time">{{ item.createTime }}</div>
+          <div class="ledger-park">{{ item.park }}</div>
+          <div class="ledger-date">{{ item.bookingDate }}</div>
+          <div class="ledger-phone">{{ item.cellPhone }}</div>
+          <div class="ledger-status">
+            <el-tag :type="tagTypeFor(item.status)" round>
+              {{ displayFor(item.status).label }}
+            </el-tag>
+          </div>
+          <div class="ledger-time ledger-right">{{ item.createTime }}</div>
         </div>
       </div>
       <el-empty v-else :description="t('dashboard.noBookings')" :image-size="60" />
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { getStatisticInfo, listBooking, listPark } from '@/api/parking'
 import { bookingLifecycleDisplay } from '@car-park/utils'
 import { useI18n } from '@/locales'
@@ -129,6 +170,46 @@ const bookings = ref([])
 
 function sum(rows) {
   return (rows || []).reduce((acc, row) => acc + Number(row.booking || 0), 0)
+}
+
+function formatCount(value) {
+  return Number(value || 0).toLocaleString(locale.value)
+}
+
+const maxTodayBooking = computed(() => {
+  const counts = (statistic.todayBooking || []).map((row) => Number(row.booking || 0))
+  return Math.max(1, ...counts)
+})
+
+function bookingBarWidth(count) {
+  const pct = Math.round((Number(count || 0) / maxTodayBooking.value) * 100)
+  return `${Math.max(0, Math.min(100, pct))}%`
+}
+
+function capacityTone(park) {
+  const left = Number(park.leftLotNum ?? 0)
+  const total = Number(park.lotNum ?? 0)
+  if (left <= 0) return 'tone-danger'
+  if (total > 0 && left / total <= 0.2) return 'tone-warning'
+  return 'tone-success'
+}
+
+function occupancyWidth(park) {
+  const left = Math.max(0, Number(park.leftLotNum ?? 0))
+  const total = Math.max(0, Number(park.lotNum ?? 0))
+  if (total === 0) return '100%'
+  const used = Math.max(0, total - left)
+  const pct = Math.round((used / total) * 100)
+  return `${Math.max(0, Math.min(100, pct))}%`
+}
+
+function trimSeconds(time) {
+  if (!time) return '—'
+  return /^\d{2}:\d{2}:00$/.test(time) ? time.slice(0, 5) : time
+}
+
+function formatOpenHours(openTime, closeTime) {
+  return `${trimSeconds(openTime)} – ${trimSeconds(closeTime)}`
 }
 
 async function loadStatistic() {
@@ -163,221 +244,372 @@ onMounted(() => {
   gap: 20px;
 }
 
-.stat-row {
+/* 4-Column Architectural KPI Ledger */
+.kpi-ledger {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.stat-card {
   background: var(--cp-card-bg);
+  border: 1px solid var(--cp-border);
   border-radius: var(--cp-card-radius);
-  box-shadow: var(--cp-card-shadow);
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--np-shadow-raised);
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--np-brand-soft);
-  color: var(--np-brand);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.stat-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-variant-numeric: tabular-nums;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--cp-text-primary);
-}
-
-.stat-label {
-  font-size: 13px;
-  color: var(--cp-text-muted);
-  margin-top: 2px;
-}
-
-.content-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.content-card {
-  background: var(--cp-card-bg);
-  border-radius: var(--cp-card-radius);
-  box-shadow: var(--cp-card-shadow);
   overflow: hidden;
 }
 
-.card-head {
+.kpi-cell {
+  position: relative;
+  padding: 20px 24px;
+  border-right: 1px solid var(--cp-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kpi-cell:last-child {
+  border-right: none;
+}
+
+.kpi-cell--primary {
+  box-shadow: inset 0 3px 0 var(--np-brand);
+}
+
+.kpi-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.kpi-label {
+  font-size: var(--np-text-sm);
+  font-weight: 500;
+  color: var(--cp-text-muted);
+  line-height: 1.4;
+}
+
+.kpi-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--np-brand);
+  flex-shrink: 0;
+}
+
+.kpi-value {
+  font-size: var(--np-text-2xl);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-primary);
+}
+
+/* Asymmetric Workspace Row */
+.workspace-row {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--cp-card-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-card-radius);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--cp-border);
 }
 
-.card-title {
-  font-size: 15px;
+.panel-title {
+  margin: 0;
+  font-size: var(--np-text-md);
   font-weight: 600;
   color: var(--cp-text-primary);
+  line-height: 1.35;
 }
 
-.card-sub {
-  font-size: 12px;
+.panel-meta {
+  font-size: var(--np-text-sm);
   color: var(--cp-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-picker {
+  width: 210px;
+  flex-shrink: 0;
 }
 
 .inner-table {
-  border-radius: 0;
+  width: 100%;
+}
+
+.inner-table :deep(.el-table__inner-wrapper::before) {
+  display: none;
+}
+
+.booking-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meter-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cp-sunken);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--np-brand);
+  transition: width var(--np-duration) var(--np-ease);
 }
 
 .booking-count {
+  min-width: 40px;
+  text-align: right;
+  font-size: var(--np-text-sm);
   font-weight: 700;
-  color: var(--cp-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-primary);
 }
 
+/* Live Parking Status */
 .park-list {
-  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .park-item {
-  padding: 12px 8px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--cp-border);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .park-item:last-child {
   border-bottom: none;
 }
 
-.park-name {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--cp-text-primary);
+.park-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.park-detail {
+.park-name {
+  font-size: var(--np-text-md);
+  font-weight: 600;
+  color: var(--cp-text-primary);
+  line-height: 1.35;
+}
+
+.park-time {
+  font-size: var(--np-text-sm);
+  color: var(--cp-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.park-bottom {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
+}
+
+.capacity-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cp-sunken);
+  overflow: hidden;
+}
+
+.capacity-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--np-duration) var(--np-ease);
+}
+
+.capacity-fill.tone-success {
+  background: var(--cp-success);
+}
+
+.capacity-fill.tone-warning {
+  background: var(--cp-warning);
+}
+
+.capacity-fill.tone-danger {
+  background: var(--cp-danger);
 }
 
 .park-slots {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .slot-available {
-  font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--np-text-lg);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.slot-available.tone-success {
   color: var(--cp-success);
 }
 
-.slot-available.full {
+.slot-available.tone-warning {
+  color: var(--cp-warning);
+}
+
+.slot-available.tone-danger {
   color: var(--cp-danger);
 }
 
-.slot-sep {
-  color: var(--cp-text-muted);
-  font-size: 14px;
-  margin: 0 2px;
-}
-
-.slot-total {
-  font-size: 14px;
+.slot-sep,
+.slot-total,
+.slot-label {
+  font-size: var(--np-text-sm);
   color: var(--cp-text-muted);
 }
 
 .slot-label {
-  font-size: 11px;
-  color: var(--cp-text-muted);
   margin-left: 4px;
 }
 
-.park-time {
-  font-size: 13px;
+/* Recent Bookings Architectural Grid Ledger */
+.ledger {
+  width: 100%;
+}
+
+.ledger-head,
+.ledger-row {
+  display: grid;
+  grid-template-columns: 140px minmax(180px, 1.4fr) 124px 150px 116px 168px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.ledger-head {
+  height: 44px;
+  background: var(--cp-surface-subtle);
+  border-bottom: 1px solid var(--cp-border);
+  font-size: var(--np-text-sm);
+  font-weight: 600;
   color: var(--cp-text-secondary);
 }
 
-.booking-list {
-  padding: 4px 0;
-}
-
-.booking-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 20px;
+.ledger-row {
+  min-height: 52px;
+  padding-top: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--cp-border);
-  transition: background 0.15s;
+  font-size: var(--np-text-sm);
+  color: var(--cp-text-primary);
+  transition: background-color var(--np-duration-fast) var(--np-ease);
 }
 
-.booking-row:hover {
-  background: var(--np-paper);
+.ledger-row:hover {
+  background: var(--cp-surface-subtle);
 }
 
-.booking-row:last-child {
+.ledger-row:last-child {
   border-bottom: none;
 }
 
-.booking-plate {
-  font-weight: 700;
-  font-size: 14px;
+.ledger-park {
+  font-weight: 500;
   color: var(--cp-text-primary);
-  min-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.booking-info {
-  flex: 1;
-  font-size: 13px;
-  color: var(--cp-text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dot {
-  color: var(--cp-text-muted);
-}
-
-.booking-phone {
+.ledger-date,
+.ledger-phone,
+.ledger-time {
   font-variant-numeric: tabular-nums;
+  color: var(--cp-text-secondary);
+  white-space: nowrap;
 }
 
-.booking-time {
-  font-size: 12px;
+.ledger-time {
   color: var(--cp-text-muted);
-  min-width: 140px;
+}
+
+.ledger-right {
   text-align: right;
+  justify-self: end;
+}
+
+@media (max-width: 1024px) {
+  .kpi-ledger {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kpi-cell {
+    border-bottom: 1px solid var(--cp-border);
+  }
+
+  .kpi-cell:nth-child(2n) {
+    border-right: none;
+  }
+
+  .kpi-cell:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .workspace-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-head {
+    display: none;
+  }
+
+  .ledger-row {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px 12px;
+  }
+
+  .ledger-date,
+  .ledger-phone,
+  .ledger-time {
+    grid-column: span 1;
+  }
+
+  .ledger-right {
+    text-align: left;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--cp-border);
+  }
+
+  .kpi-cell:last-child {
+    border-bottom: none;
+  }
 }
 </style>

@@ -55,6 +55,7 @@ export default {
     notice2: '出示此预约二维码',
     park: '停车场',
     cancelBooking: '取消预约',
+    goBook: '前往预约',
     noRecord: '未找到预约记录，请先预约',
     bookingDate: '预约日期',
     carPlate: '车牌号',

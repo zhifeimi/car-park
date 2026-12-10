@@ -1,38 +1,104 @@
 <template>
   <div class="page">
     <header class="signboard">
-      <div>
-        <p v-if="siteName" class="signboard-eyebrow">{{ siteName }}</p>
+      <svg
+        class="signboard-topo"
+        viewBox="0 0 560 160"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <path
+          d="M-30 128 C70 96, 136 144, 232 104 C318 68, 396 12, 590 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-30 152 C84 118, 162 158, 266 116 C356 80, 424 34, 590 52"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M274 -12 C346 42, 434 62, 590 88"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M342 -12 C406 24, 476 42, 590 62"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+        <path
+          d="M-24 44 C36 22, 92 40, 148 14 C182 -2, 214 -12, 246 -12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+        />
+      </svg>
+      <div class="signboard-inner">
+        <div class="signboard-masthead">
+          <div class="signboard-brand">
+            <span class="signboard-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 3.5h13" />
+                <path d="M3 6.5h18" />
+                <path d="M6.5 6.5v14M17.5 6.5v14" />
+                <path d="M4 20.5h16" />
+                <path d="M10 17.5v-7h2.2a2 2 0 0 1 0 4H10" />
+              </svg>
+            </span>
+            <span v-if="siteName" class="signboard-site">{{ siteName }}</span>
+          </div>
+          <lang-switch />
+        </div>
         <h1 class="signboard-title">{{ t('booking.title') }}</h1>
       </div>
-      <lang-switch />
     </header>
 
     <div class="form">
       <section class="card">
-        <van-cell :title="t('booking.parkLocation')" required :border="false" />
+        <van-cell :title="t('booking.parkLocation')" required :border="false" class="section-cell" />
         <van-radio-group v-model="form.park" class="park-radios">
-          <van-radio v-for="park in parkList" :key="park.id" :name="park.name">
-            {{ park.name }}
-          </van-radio>
+          <div
+            v-for="park in parkList"
+            :key="park.id"
+            :class="['lot-option', { 'is-selected': form.park === park.name }]"
+            @click="form.park = park.name"
+          >
+            <van-radio :name="park.name">{{ park.name }}</van-radio>
+            <span v-if="formatOpenHours(park)" class="lot-hours">{{ formatOpenHours(park) }}</span>
+          </div>
         </van-radio-group>
         <van-field
           v-model="form.bookingDate"
+          class="date-field"
           :label="t('booking.bookingDate')"
           :placeholder="t('booking.selectDatePlaceholder')"
           readonly
           required
           is-link
+          :border="false"
           @click="showCalendar = true"
         />
         <div class="availability" aria-live="polite">
-          <div>
-            <div class="availability-label">{{ t('booking.leftLots') }}</div>
-            <div class="availability-total">{{ t('booking.totalLots') }} {{ displayLotNum || '—' }}</div>
+          <div class="availability-row">
+            <div>
+              <div class="availability-label">{{ t('booking.leftLots') }}</div>
+              <div class="availability-total">{{ t('booking.totalLots') }} {{ displayLotNum || '—' }}</div>
+            </div>
+            <strong :class="['availability-count', { full: isFull }]">
+              {{ displayLeftLotNum || '—' }}
+            </strong>
           </div>
-          <strong :class="['availability-count', { full: displayLeftLotNum === '0' }]">
-            {{ displayLeftLotNum || '—' }}
-          </strong>
+          <div class="capacity-track" aria-hidden="true">
+            <div
+              :class="['capacity-fill', { full: isFull }]"
+              :style="{ width: `${occupancyPercent}%` }"
+            />
+          </div>
         </div>
       </section>
 
@@ -64,6 +130,7 @@
         />
         <van-field
           v-model="form.cellPhone"
+          class="phone-field"
           :label="t('booking.cellPhone')"
           :placeholder="t(intl ? 'booking.cellPhonePlaceholderIntl' : 'booking.cellPhonePlaceholder')"
           type="tel"
@@ -77,9 +144,11 @@
         <van-checkbox v-model="form.notice" shape="round">
           {{ t('booking.agreeNotice') }}
         </van-checkbox>
-        <p v-for="(line, index) in noticeLines" :key="index" class="notice-text">
-          {{ line }}
-        </p>
+        <div class="notice-list">
+          <p v-for="(line, index) in noticeLines" :key="index" class="notice-text">
+            {{ line }}
+          </p>
+        </div>
       </section>
     </div>
 
@@ -88,9 +157,18 @@
     </footer>
 
     <div class="submit-bar">
-      <van-button type="primary" size="large" block :loading="submitting" @click="submit">
-        {{ t('booking.submit') }}
-      </van-button>
+      <div class="submit-bar-inner">
+        <van-button
+          type="primary"
+          size="large"
+          block
+          class="submit-btn"
+          :loading="submitting"
+          @click="submit"
+        >
+          {{ t('booking.submit') }}
+        </van-button>
+      </div>
     </div>
 
     <van-calendar
@@ -182,6 +260,27 @@ const displayLotNum = computed(() =>
 const displayLeftLotNum = computed(() =>
   selectedPark.leftLotNum == null ? '' : String(selectedPark.leftLotNum),
 )
+const isFull = computed(() => displayLeftLotNum.value === '0')
+const occupancyPercent = computed(() => {
+  const total = Number(selectedPark.lotNum)
+  const left = Number(selectedPark.leftLotNum)
+  if (!total || Number.isNaN(total) || Number.isNaN(left)) return 0
+  if (left <= 0) return 100
+  const used = Math.max(0, Math.min(total, total - left))
+  return Math.round((used / total) * 100)
+})
+
+function formatTimeShort(value) {
+  if (!value) return ''
+  return String(value).slice(0, 5)
+}
+
+function formatOpenHours(park) {
+  const open = formatTimeShort(park?.openTime)
+  const close = formatTimeShort(park?.closeTime)
+  if (!open || !close) return ''
+  return `${open}–${close}`
+}
 
 onMounted(async () => {
   try {
@@ -317,7 +416,7 @@ async function submit() {
 <style scoped>
 .page {
   min-height: 100vh;
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -325,7 +424,10 @@ async function submit() {
   display: flex;
   flex-direction: column;
   gap: var(--np-space-3);
-  padding: var(--np-space-3) var(--np-space-4);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--np-space-4) var(--np-space-4) var(--np-space-3);
+  box-sizing: border-box;
 }
 
 .card {
@@ -333,11 +435,13 @@ async function submit() {
   border: 1px solid var(--np-line);
   border-radius: var(--np-radius-lg);
   overflow: hidden;
+  box-shadow: var(--np-shadow);
 }
 
-.plate-field :deep(.van-field__control:not(:placeholder-shown)) {
+.section-cell {
   font-weight: 600;
-  letter-spacing: 0.08em;
+  color: var(--np-ink);
+  padding-bottom: var(--np-space-2);
 }
 
 .park-radios {
@@ -347,28 +451,87 @@ async function submit() {
   padding: 0 var(--np-space-4) var(--np-space-3);
 }
 
-.park-radios :deep(.van-radio) {
-  min-height: var(--np-tap);
-  padding: 0 var(--np-space-3);
-  border: 1px solid var(--np-line);
-  border-radius: var(--np-radius-md);
-  font-size: var(--np-text-md);
-}
-
-.park-radios :deep(.van-radio[aria-checked='true']) {
-  border-color: var(--np-brand);
-  background: var(--np-brand-soft);
-  font-weight: 600;
-}
-
-/* Availability reads like a car-park sign: one big number. */
-.availability {
+.lot-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--np-space-3);
-  padding: var(--np-space-3) var(--np-space-4);
+  min-height: 54px;
+  padding: var(--np-space-2) var(--np-space-3);
+  border: 1px solid var(--np-line);
+  border-radius: var(--np-radius-md);
+  background: var(--np-surface);
+  box-sizing: border-box;
+  cursor: pointer;
+  transition:
+    border-color var(--np-duration-fast) var(--np-ease),
+    background-color var(--np-duration-fast) var(--np-ease);
+}
+
+.lot-option:active {
+  background: var(--np-sunken);
+}
+
+.lot-option.is-selected {
+  border-color: var(--np-brand);
   background: var(--np-brand-soft);
+}
+
+.lot-option :deep(.van-radio) {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--np-text-md);
+}
+
+.lot-option :deep(.van-radio__label) {
+  line-height: 1.35;
+  color: var(--np-ink);
+}
+
+.lot-option.is-selected :deep(.van-radio__label) {
+  font-weight: 600;
+}
+
+.lot-hours {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: var(--np-text-sm);
+  color: var(--np-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lot-option.is-selected .lot-hours {
+  color: var(--np-brand-strong);
+  font-weight: 600;
+}
+
+.date-field {
+  border-top: 1px solid var(--np-line);
+}
+
+.date-field :deep(.van-field__control),
+.phone-field :deep(.van-field__control) {
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-field :deep(.van-field__control:not(:placeholder-shown)) {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Availability counter plate: reads like an architectural car-park sign. */
+.availability {
+  padding: var(--np-space-4);
+  background: var(--np-surface-subtle);
+  border-top: 1px solid var(--np-line);
+}
+
+.availability-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--np-space-3);
 }
 
 .availability-label {
@@ -378,7 +541,7 @@ async function submit() {
 }
 
 .availability-total {
-  margin-top: 2px;
+  margin-top: var(--np-space-1);
   font-size: var(--np-text-sm);
   color: var(--np-ink-2);
   font-variant-numeric: tabular-nums;
@@ -388,6 +551,7 @@ async function submit() {
   font-size: var(--np-text-2xl);
   font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.035em;
   color: var(--np-success);
   font-variant-numeric: tabular-nums;
 }
@@ -396,20 +560,80 @@ async function submit() {
   color: var(--np-danger);
 }
 
+.capacity-track {
+  margin-top: var(--np-space-3);
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--np-sunken);
+  overflow: hidden;
+}
+
+.capacity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--np-brand);
+  transition:
+    width var(--np-duration) var(--np-ease),
+    background-color var(--np-duration) var(--np-ease);
+}
+
+.capacity-fill.full {
+  background: var(--np-danger);
+}
+
+/* Editorial field-note styling for booking guidelines. */
 .notice-card {
-  padding: var(--np-space-4);
+  position: relative;
+  padding: var(--np-space-4) var(--np-space-4) var(--np-space-4) calc(var(--np-space-4) + 3px);
+  background: var(--np-surface-subtle);
+}
+
+.notice-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--np-brand);
+}
+
+.notice-card :deep(.van-checkbox) {
+  min-height: var(--np-tap);
+  align-items: center;
+}
+
+.notice-card :deep(.van-checkbox__label) {
+  font-size: var(--np-text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--np-ink);
+}
+
+.notice-list {
+  margin-top: var(--np-space-2);
+  padding-top: var(--np-space-3);
+  border-top: 1px solid var(--np-line);
 }
 
 .notice-text {
-  margin: var(--np-space-2) 0 0;
-  font-size: var(--np-text-sm);
+  margin: 0;
+  font-size: var(--np-text-md);
   line-height: 1.65;
   color: var(--np-ink-2);
 }
 
+.notice-text + .notice-text {
+  margin-top: var(--np-space-2);
+}
+
 .site-footer {
+  max-width: 520px;
+  margin: 0 auto;
   padding: 0 var(--np-space-4) var(--np-space-4);
   text-align: center;
+  box-sizing: border-box;
 }
 
 .site-footer a {
@@ -418,6 +642,12 @@ async function submit() {
   min-height: var(--np-tap);
   color: var(--np-ink-2);
   font-size: var(--np-text-sm);
+  text-decoration: none;
+  transition: color var(--np-duration-fast) var(--np-ease);
+}
+
+.site-footer a:hover {
+  color: var(--np-brand);
 }
 
 .site-footer a:focus-visible {
@@ -430,9 +660,34 @@ async function submit() {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: var(--np-space-3) var(--np-space-4) calc(var(--np-space-3) + env(safe-area-inset-bottom));
-  background: var(--np-paper);
+  background: var(--np-surface);
   border-top: 1px solid var(--np-line);
   z-index: 99;
+}
+
+.submit-bar-inner {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--np-space-3) var(--np-space-4) calc(var(--np-space-3) + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.submit-btn {
+  min-height: 52px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--np-duration-fast) var(--np-ease),
+    transform var(--np-duration-fast) var(--np-ease);
+}
+
+.submit-btn:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit-btn:active {
+    transform: none;
+  }
 }
 </style>

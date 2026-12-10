@@ -1,20 +1,24 @@
 <template>
   <div class="page-container">
     <div class="page-card">
-      <el-alert type="info" :closable="false" class="tip">
+      <div class="editorial-note" role="note">
         {{ t('user.tip') }}
-      </el-alert>
-
-      <div class="toolbar">
-        <el-button type="primary" plain @click="openForm">{{ t('user.addAdmin') }}</el-button>
       </div>
 
-      <el-table v-loading="loading" :data="userList">
-        <el-table-column :label="t('user.username')" prop="username" width="160" />
-        <el-table-column :label="t('user.nickname')" prop="nickname" width="160" />
-        <el-table-column :label="t('common.remark')" prop="remark" min-width="160" show-overflow-tooltip />
-        <el-table-column :label="t('user.createTime')" prop="createTime" width="180" />
-        <el-table-column :label="t('common.operation')" width="100" fixed="right">
+      <div class="toolbar">
+        <el-button type="primary" @click="openForm">{{ t('user.addAdmin') }}</el-button>
+      </div>
+
+      <el-table v-loading="loading" :data="userList" class="workspace-table">
+        <el-table-column :label="t('user.username')" prop="username" width="180">
+          <template #default="{ row }">
+            <span class="username-cell">{{ row.username }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('user.nickname')" prop="nickname" width="180" />
+        <el-table-column :label="t('common.remark')" prop="remark" min-width="180" show-overflow-tooltip />
+        <el-table-column :label="t('user.createTime')" prop="createTime" width="190" />
+        <el-table-column :label="t('common.operation')" width="110" fixed="right">
           <template #default="{ row }">
             <el-button link type="danger" @click="handleDelete(row)">{{ t('common.delete') }}</el-button>
           </template>
@@ -22,8 +26,8 @@
       </el-table>
     </div>
 
-    <el-dialog v-model="formVisible" :title="t('user.addAdmin')" width="480px" append-to-body>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+    <el-dialog v-model="formVisible" :title="t('user.addAdmin')" width="460px" append-to-body>
+      <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-form-item :label="t('user.username')" prop="username">
           <el-input v-model="form.username" :placeholder="t('user.usernamePlaceholder')" />
         </el-form-item>
@@ -115,23 +119,40 @@ onMounted(getList)
 .page-container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
 .page-card {
   background: var(--cp-card-bg);
+  border: 1px solid var(--cp-border);
   border-radius: var(--cp-card-radius);
-  box-shadow: var(--cp-card-shadow);
-  padding: 20px;
+  overflow: hidden;
 }
 
-.tip {
-  margin-bottom: 16px;
+.editorial-note {
+  background: var(--cp-surface-subtle);
+  border-left: 3px solid var(--cp-primary);
+  border-bottom: 1px solid var(--cp-border);
+  padding: 14px 20px;
+  font-size: var(--np-text-sm);
+  color: var(--cp-text-secondary);
+  line-height: 1.5;
 }
 
 .toolbar {
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cp-border);
+  background: var(--cp-card-bg);
+}
+
+.workspace-table :deep(.el-table__inner-wrapper::before) {
+  display: none;
+}
+
+.username-cell {
+  font-weight: 600;
+  color: var(--cp-text-primary);
 }
 </style>

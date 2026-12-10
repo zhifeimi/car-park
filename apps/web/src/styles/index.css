@@ -3,6 +3,7 @@
    here: the console is staff-only on current desktop browsers. */
 :root {
   --cp-primary: var(--np-brand);
+  --cp-primary-strong: var(--np-brand-strong);
   --cp-primary-light: color-mix(in srgb, var(--np-brand), #fff 30%);
   --cp-primary-lighter: var(--np-brand-soft);
   --cp-success: var(--np-success);
@@ -12,26 +13,31 @@
   --cp-danger: var(--np-danger);
   --cp-danger-light: var(--np-danger-soft);
   --cp-info: var(--np-neutral);
+  --cp-info-light: var(--np-neutral-soft);
 
   --cp-sidebar-bg: var(--np-sign);
   --cp-sidebar-logo-bg: var(--np-sign);
   --cp-sidebar-text: var(--np-on-sign-muted);
-  --cp-sidebar-active: var(--np-brand);
-  --cp-sidebar-hover: rgba(243, 238, 223, 0.08);
-  --cp-sidebar-width: 240px;
+  --cp-sidebar-active: var(--np-on-sign-active);
+  --cp-sidebar-hover: var(--np-on-sign-wash);
+  --cp-sign-accent: var(--np-sign-accent);
+  --cp-sidebar-width: 236px;
 
   --cp-header-bg: var(--np-surface);
-  --cp-header-shadow: 0 1px 0 var(--np-line);
+  --cp-header-shadow: none;
 
   --cp-body-bg: var(--np-paper);
   --cp-card-bg: var(--np-surface);
-  --cp-card-radius: var(--np-radius-lg);
-  --cp-card-shadow: var(--np-shadow);
+  --cp-surface-subtle: var(--np-surface-subtle);
+  --cp-sunken: var(--np-sunken);
+  --cp-card-radius: var(--np-radius-md);
+  --cp-card-shadow: none;
 
   --cp-text-primary: var(--np-ink);
   --cp-text-secondary: var(--np-ink-2);
   --cp-text-muted: var(--np-ink-3);
   --cp-border: var(--np-line);
+  --cp-line-strong: var(--np-line-strong);
 
   --cp-radius-sm: var(--np-radius-sm);
   --cp-radius-md: var(--np-radius-md);
@@ -53,10 +59,22 @@
   --el-text-color-primary: var(--np-ink);
   --el-text-color-regular: var(--np-ink-2);
   --el-text-color-secondary: var(--np-ink-3);
+  --el-text-color-placeholder: var(--np-ink-3);
   --el-border-color: var(--np-line);
   --el-border-color-light: var(--np-line);
+  --el-border-color-lighter: var(--np-line);
+  --el-border-color-hover: var(--np-line-strong);
+  --el-bg-color: var(--np-surface);
   --el-bg-color-page: var(--np-paper);
+  --el-fill-color-light: var(--np-surface-subtle);
+  --el-fill-color-blank: var(--np-surface);
+  --el-border-radius-base: var(--np-radius-sm);
   --el-font-family: var(--np-font);
+  --el-font-size-base: var(--np-text-sm);
+  --el-font-size-small: var(--np-text-sm);
+  --el-font-size-extra-small: var(--np-text-sm);
+  --el-transition-duration: var(--np-duration-fast);
+  --el-transition-duration-fast: var(--np-duration-fast);
 }
 
 *,
@@ -68,57 +86,218 @@
 body {
   margin: 0;
   font-family: var(--np-font);
+  font-size: var(--np-text-md);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--cp-text-primary);
   background: var(--cp-body-bg);
 }
 
+/* Shared architectural stamped license plate */
+.plate-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: var(--np-radius-sm);
+  border: 1px solid var(--cp-line-strong);
+  background: var(--cp-surface-subtle);
+  color: var(--cp-text-primary);
+  font-size: var(--np-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Architectural tables */
 .el-table {
   --el-table-border-color: var(--cp-border);
-  --el-table-header-bg-color: var(--np-paper);
-  --el-table-row-hover-bg-color: var(--np-brand-soft);
-  border-radius: var(--cp-radius-md);
-  overflow: hidden;
+  --el-table-header-bg-color: var(--cp-surface-subtle);
+  --el-table-row-hover-bg-color: color-mix(in srgb, var(--np-brand-soft), var(--np-surface) 55%);
+  --el-table-text-color: var(--cp-text-primary);
+  --el-table-header-text-color: var(--cp-text-secondary);
+  font-size: var(--np-text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .el-table th.el-table__cell {
   font-weight: 600;
   color: var(--cp-text-secondary);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: var(--np-text-sm);
+  height: 44px;
+  padding: 10px 0;
+  background-color: var(--cp-surface-subtle);
 }
 
+.el-table td.el-table__cell {
+  height: 52px;
+  padding: 10px 0;
+  color: var(--cp-text-primary);
+  font-size: var(--np-text-sm);
+}
+
+.el-table .cell {
+  padding: 0 12px;
+  line-height: 1.45;
+}
+
+.el-table__inner-wrapper::before {
+  background-color: var(--cp-border);
+}
+
+/* Flat architectural cards */
 .el-card {
   --el-card-border-radius: var(--cp-card-radius);
-  border: none;
-  box-shadow: var(--cp-card-shadow);
+  --el-card-border-color: var(--cp-border);
+  border: 1px solid var(--cp-border);
+  box-shadow: none;
 }
 
-.el-card :deep(.el-card__header) {
+.el-card .el-card__header {
   font-weight: 600;
   color: var(--cp-text-primary);
-  border-bottom-color: var(--cp-border);
+  border-bottom: 1px solid var(--cp-border);
   padding: 16px 20px;
 }
 
-.el-dialog {
-  border-radius: var(--cp-radius-lg);
+/* Inputs & selects */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: var(--cp-radius-sm);
+  box-shadow: 0 0 0 1px var(--cp-border) inset;
+  transition: box-shadow var(--np-duration-fast) var(--np-ease),
+    background-color var(--np-duration-fast) var(--np-ease),
+    border-color var(--np-duration-fast) var(--np-ease);
+}
+
+.el-input__wrapper:hover,
+.el-select__wrapper:hover,
+.el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px var(--cp-line-strong) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--cp-primary) inset,
+    0 0 0 3px color-mix(in srgb, var(--np-brand), transparent 84%);
+}
+
+.el-form-item__label {
+  font-size: var(--np-text-sm);
+  font-weight: 500;
+  color: var(--cp-text-secondary);
+}
+
+.el-form-item__error {
+  font-size: var(--np-text-sm);
+}
+
+/* Buttons — explicit transitions only */
+.el-button {
+  font-weight: 500;
+  font-size: var(--np-text-sm);
+  border-radius: var(--cp-radius-sm);
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    border-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease),
+    box-shadow var(--np-duration-fast) var(--np-ease);
+}
+
+.el-button--default {
+  --el-button-bg-color: var(--cp-card-bg);
+  --el-button-border-color: var(--cp-line-strong);
+  --el-button-text-color: var(--cp-text-primary);
+  --el-button-hover-bg-color: var(--cp-surface-subtle);
+  --el-button-hover-border-color: var(--cp-text-muted);
+  --el-button-hover-text-color: var(--cp-text-primary);
+  --el-button-active-bg-color: var(--cp-sunken);
+  --el-button-active-border-color: var(--cp-text-secondary);
 }
 
 .el-button--primary {
+  font-weight: 600;
   --el-button-bg-color: var(--cp-primary);
   --el-button-border-color: var(--cp-primary);
-  --el-button-hover-bg-color: var(--np-brand-strong);
-  --el-button-hover-border-color: var(--np-brand-strong);
-  --el-button-active-bg-color: var(--np-brand-strong);
-  --el-button-active-border-color: var(--np-brand-strong);
+  --el-button-text-color: var(--np-on-brand);
+  --el-button-hover-bg-color: var(--cp-primary-strong);
+  --el-button-hover-border-color: var(--cp-primary-strong);
+  --el-button-active-bg-color: var(--cp-primary-strong);
+  --el-button-active-border-color: var(--cp-primary-strong);
+}
+
+.el-button--primary.is-plain {
+  --el-button-bg-color: var(--cp-card-bg);
+  --el-button-border-color: var(--cp-primary);
+  --el-button-text-color: var(--cp-primary);
+  --el-button-hover-bg-color: var(--cp-primary-lighter);
+  --el-button-hover-border-color: var(--cp-primary);
+  --el-button-hover-text-color: var(--cp-primary-strong);
+}
+
+.el-button.is-link {
+  font-weight: 600;
+}
+
+/* Dialogs */
+.el-dialog {
+  border-radius: var(--cp-radius-lg);
+  border: 1px solid var(--cp-border);
+  box-shadow: var(--np-shadow-raised);
+  padding: 0;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  padding: 20px 24px;
+  margin-right: 0;
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.el-dialog__title {
+  font-size: var(--np-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--cp-text-primary);
+}
+
+.el-dialog__headerbtn {
+  top: 16px;
+  right: 16px;
+}
+
+.el-dialog__body {
+  padding: 24px;
+}
+
+.el-dialog__footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--cp-border);
+  background: var(--cp-surface-subtle);
+}
+
+/* Semantic status tags (used exclusively in data tables & ledgers) */
+.el-tag {
+  font-size: var(--np-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  height: 26px;
+  padding: 0 10px;
 }
 
 .el-tag--success {
   --el-tag-bg-color: var(--cp-success-light);
   --el-tag-text-color: var(--cp-success);
+  --el-tag-border-color: transparent;
+}
+
+.el-tag--warning {
+  --el-tag-bg-color: var(--cp-warning-light);
+  --el-tag-text-color: var(--cp-warning);
   --el-tag-border-color: transparent;
 }
 
@@ -129,7 +308,34 @@ body {
 }
 
 .el-tag--info {
-  --el-tag-bg-color: var(--np-neutral-soft);
+  --el-tag-bg-color: var(--cp-info-light);
   --el-tag-text-color: var(--cp-info);
   --el-tag-border-color: transparent;
+}
+
+/* Dropdown menu polish */
+.el-dropdown-menu {
+  padding: 6px;
+  border-radius: var(--cp-radius-md);
+  border: 1px solid var(--cp-border);
+  box-shadow: var(--np-shadow-raised);
+}
+
+.el-dropdown-menu__item {
+  font-size: var(--np-text-sm);
+  border-radius: var(--cp-radius-sm);
+  padding: 8px 14px;
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

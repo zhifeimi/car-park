@@ -1,6 +1,6 @@
-/* Public H5 theme: Vant mapped onto the shared Trailhead tokens
-   (packages/ui/src/tokens.css). Sized for one-handed use outdoors:
-   15px body, 48px tap targets. */
+/* Public H5 theme: Vant mapped onto the shared Trailhead Architectural
+   Wayfinding tokens (packages/ui/src/tokens.css). Sized for one-handed use
+   outdoors in bright sun: 15px body, 48px tap targets, solid tokens only. */
 :root {
   --van-primary-color: var(--np-brand);
   --van-success-color: var(--np-success);
@@ -11,15 +11,28 @@
   --van-text-color-3: var(--np-ink-3);
   --van-background: var(--np-paper);
   --van-background-2: var(--np-surface);
+  --van-background-3: var(--np-surface-subtle);
   --van-border-color: var(--np-line);
   --van-active-color: var(--np-sunken);
   --van-base-font: var(--np-font);
   --van-cell-font-size: var(--np-text-md);
-  --van-cell-vertical-padding: 13px;
+  --van-cell-vertical-padding: 14px;
+  --van-cell-horizontal-padding: var(--np-space-4);
+  --van-cell-border-color: var(--np-line);
   --van-field-label-color: var(--np-ink-2);
+  --van-field-input-text-color: var(--np-ink);
+  --van-field-placeholder-text-color: var(--np-ink-3);
   --van-checkbox-label-color: var(--np-ink);
   --van-radio-label-color: var(--np-ink);
   --van-button-radius: var(--np-radius-md);
+  --van-button-default-height: var(--np-tap);
+  --van-button-large-height: 52px;
+  --van-button-normal-font-size: var(--np-text-md);
+  --van-button-large-font-size: var(--np-text-md);
+  --van-button-primary-background: var(--np-brand);
+  --van-button-primary-border-color: var(--np-brand);
+  --van-button-primary-color: var(--np-on-brand);
+  --van-calendar-selected-day-background: var(--np-brand);
   /* Vant's defaults are sized for Chinese; English and most other languages
      need a wider label column and toast. */
   --van-field-label-width: 7.5em;
@@ -39,6 +52,7 @@ body {
   background: var(--np-paper);
   color: var(--np-ink);
   font-family: var(--np-font);
+  font-size: var(--np-text-md);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -46,49 +60,108 @@ body {
   min-height: 100vh;
 }
 
-/* Signboard: the dark routed-wood band every park visitor already reads. */
+/* Signboard: architectural park wayfinding header bleeding to y = 0. */
 .signboard {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--np-space-3);
-  padding: calc(var(--np-space-4) + env(safe-area-inset-top)) var(--np-space-4) var(--np-space-5);
+  position: relative;
+  overflow: hidden;
   background: var(--np-sign);
   color: var(--np-on-sign);
+  border-bottom: 2px solid var(--np-sign-accent);
 }
 
-.signboard-eyebrow {
-  margin: 0 0 var(--np-space-1);
+.signboard-topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--np-on-sign-line);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.signboard-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(var(--np-space-3) + env(safe-area-inset-top)) var(--np-space-4) var(--np-space-4);
+  box-sizing: border-box;
+}
+
+.signboard-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--np-space-3);
+}
+
+.signboard-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--np-space-2);
+  min-width: 0;
+}
+
+.signboard-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--np-radius-md);
+  background: var(--np-on-sign-wash);
+  border: 1px solid var(--np-on-sign-line);
+  color: var(--np-sign-accent);
+}
+
+.signboard-site {
   font-size: var(--np-text-sm);
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--np-on-sign-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .signboard-title {
-  margin: 0;
+  margin: var(--np-space-3) 0 0;
   font-size: var(--np-text-xl);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--np-on-sign);
 }
 
 .lang-switch {
   display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  padding: 3px;
+  padding: 2px;
   border-radius: 999px;
-  background: rgba(243, 238, 223, 0.12);
+  background: var(--np-on-sign-wash);
+  border: 1px solid var(--np-on-sign-line);
 }
 
 .lang-btn {
   min-width: 44px;
-  min-height: 32px;
-  padding: 0 10px;
+  min-height: 36px;
+  padding: 0 12px;
   border: none;
   border-radius: 999px;
   background: transparent;
-  font: 600 var(--np-text-xs) / 1 var(--np-font);
+  font: 600 var(--np-text-sm) / 1 var(--np-font);
   color: var(--np-on-sign-muted);
   cursor: pointer;
+  transition:
+    background-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease);
+}
+
+.lang-btn:hover:not(.active) {
+  color: var(--np-on-sign);
+  background: var(--np-on-sign-active);
 }
 
 .lang-btn.active {
@@ -99,4 +172,13 @@ body {
 .lang-btn:focus-visible {
   outline: 2px solid var(--np-on-sign);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -49,8 +49,15 @@ function handleCurrentChange(value) {
 
 <style scoped>
 .pagination-container {
-  margin-top: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--cp-border);
+  background: var(--cp-card-bg);
   display: flex;
   justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-container :deep(.el-pagination) {
+  font-size: var(--np-text-sm);
 }
 </style>

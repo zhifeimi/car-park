@@ -1,188 +1,453 @@
-<title>Trailhead Design System</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trailhead — Architectural Park Wayfinding</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="src/tokens.css">
 <style>
-  /* Layout: a signboard band carries the controls; below it the live screens,
-     then a token reference board. Product specimens keep their own (light) tokens. */
+  /* Preview shell tokens; product specimens consume --np-* directly. */
   :root {
-    --pv-bg: #f7f8f5;
+    --pv-bg: #f4f5f2;
     --pv-panel: #ffffff;
-    --pv-fg: #1b201c;
-    --pv-muted: #596057;
+    --pv-fg: #141915;
+    --pv-muted: #5e665f;
     --pv-line: #dde1d9;
+    --pv-line-strong: #c8cec3;
     --pv-accent: var(--np-brand);
-    --pv-code: #eef1ec;
-    --pv-pass: #276b43;
+    --pv-code: #eef0eb;
+    --pv-pass: #1f663e;
     --pv-fail: #b42318;
-    --pv-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --pv-font: var(--np-font);
     --pv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --pv-bg: #101411; --pv-panel: #171c18; --pv-fg: #e5e9e2; --pv-muted: #a3aa9f; --pv-line: #2b322c;
-      --pv-accent: color-mix(in srgb, var(--np-brand), #fff 55%); --pv-code: #1d231e;
-      --pv-pass: #8fd0a6; --pv-fail: #f19b90; color-scheme: dark;
+      --pv-bg: #101411;
+      --pv-panel: #171c18;
+      --pv-fg: #ecefe9;
+      --pv-muted: #a6afa7;
+      --pv-line: #28302a;
+      --pv-line-strong: #39433b;
+      --pv-accent: var(--np-sign-accent);
+      --pv-code: #1d231f;
+      --pv-pass: #8fd0a6;
+      --pv-fail: #f19b90;
+      color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --pv-bg: #101411; --pv-panel: #171c18; --pv-fg: #e5e9e2; --pv-muted: #a3aa9f; --pv-line: #2b322c;
-    --pv-accent: color-mix(in srgb, var(--np-brand), #fff 55%); --pv-code: #1d231e;
-    --pv-pass: #8fd0a6; --pv-fail: #f19b90; color-scheme: dark;
+    --pv-bg: #101411;
+    --pv-panel: #171c18;
+    --pv-fg: #ecefe9;
+    --pv-muted: #a6afa7;
+    --pv-line: #28302a;
+    --pv-line-strong: #39433b;
+    --pv-accent: var(--np-sign-accent);
+    --pv-code: #1d231f;
+    --pv-pass: #8fd0a6;
+    --pv-fail: #f19b90;
+    color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--pv-bg); color: var(--pv-fg); font: 15px/1.6 var(--pv-font); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width: 1140px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   h1, h2, h3 { text-wrap: balance; margin: 0; }
   code { font-family: var(--pv-mono); font-size: 0.86em; }
   button, input { font: inherit; }
   :focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
 
-  /* ---------- signboard band ---------- */
-  .band { background: var(--np-sign); color: var(--np-on-sign); transition: background 0.2s; }
-  .band .wrap { padding-block: 40px 32px; display: grid; gap: 20px; }
-  .band-eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--np-on-sign-muted); }
-  .band-title { display: flex; align-items: center; gap: 16px; }
-  .plaque { display: grid; place-items: center; width: 56px; height: 56px; flex-shrink: 0; border-radius: 8px; background: var(--np-on-sign); color: var(--np-sign); font-size: 34px; font-weight: 800; }
-  .band h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1; font-weight: 800; letter-spacing: 0.01em; }
-  .lede { margin: 0; max-width: 60ch; font-size: 17px; color: var(--np-on-sign); }
+  /* ---------- topographic signboard header ---------- */
+  .band {
+    position: relative;
+    overflow: hidden;
+    background: var(--np-sign);
+    color: var(--np-on-sign);
+    border-bottom: 3px solid var(--np-sign-accent);
+    transition: background-color var(--np-duration) var(--np-ease), border-color var(--np-duration) var(--np-ease);
+  }
+  .band-topo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.14;
+    color: var(--np-on-sign);
+  }
+  .band .wrap { position: relative; z-index: 1; padding-block: 44px 36px; display: grid; gap: 24px; }
+  .band-head { display: grid; gap: 14px; }
+  .band-title { display: flex; align-items: center; gap: 18px; }
+  .plaque {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: var(--np-radius-md);
+    background: var(--np-on-sign);
+    color: var(--np-sign);
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    box-shadow: inset 0 0 0 2px var(--np-sign-accent);
+    transition: color var(--np-duration) var(--np-ease), box-shadow var(--np-duration) var(--np-ease);
+  }
+  .band h1 { font-size: clamp(38px, 6.5vw, 58px); line-height: 1.02; font-weight: 800; letter-spacing: -0.015em; }
+  .band-sub { margin: 4px 0 0; font-size: 14px; color: var(--np-sign-accent); font-weight: 600; letter-spacing: 0.04em; }
+  .lede { margin: 0; max-width: 64ch; font-size: 16px; line-height: 1.6; color: var(--np-on-sign); opacity: 0.94; }
+  .band-rule { height: 1px; background: var(--np-on-sign-line); }
   .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-end; }
-  .control-label { display: block; margin-bottom: 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--np-on-sign-muted); }
+  .control-label { display: block; margin-bottom: 8px; font-size: var(--np-text-sm); font-weight: 600; letter-spacing: 0.03em; color: var(--np-on-sign-muted); }
+  .control-label code { font-size: var(--np-text-sm); }
   .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
-  .preset { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border: 1px solid rgba(243, 238, 223, 0.3); border-radius: 999px; background: transparent; color: var(--np-on-sign); cursor: pointer; }
-  .preset[aria-pressed="true"] { background: var(--np-on-sign); color: var(--np-sign); border-color: var(--np-on-sign); font-weight: 700; }
+  .preset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 0 9px;
+    border: 1px solid var(--np-on-sign-line);
+    border-radius: 999px;
+    background: var(--np-on-sign-wash);
+    color: var(--np-on-sign);
+    cursor: pointer;
+    transition: background-color var(--np-duration-fast) var(--np-ease), border-color var(--np-duration-fast) var(--np-ease), color var(--np-duration-fast) var(--np-ease);
+  }
+  .preset:hover { background: var(--np-on-sign-active); border-color: var(--np-sign-accent); }
+  .preset[aria-pressed="true"] {
+    background: var(--np-on-sign);
+    color: var(--np-sign);
+    border-color: var(--np-on-sign);
+    font-weight: 700;
+  }
   .dots { display: inline-flex; }
-  .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--np-on-sign); }
-  .dots i + i { margin-left: -6px; }
-  .name-input { width: min(280px, 100%); min-height: 44px; padding: 0 14px; border: 1px solid rgba(243, 238, 223, 0.3); border-radius: 8px; background: rgba(243, 238, 223, 0.08); color: var(--np-on-sign); }
+  .dots i { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--np-on-sign); }
+  .dots i + i { margin-left: -5px; }
+  .name-input {
+    width: min(280px, 100%);
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--np-on-sign-line);
+    border-radius: var(--np-radius-md);
+    background: var(--np-on-sign-wash);
+    color: var(--np-on-sign);
+    transition: background-color var(--np-duration-fast) var(--np-ease), border-color var(--np-duration-fast) var(--np-ease);
+  }
+  .name-input:focus { border-color: var(--np-sign-accent); background: var(--np-on-sign-active); outline: none; }
   .name-input::placeholder { color: var(--np-on-sign-muted); }
 
-  /* ---------- page sections ---------- */
-  main { display: grid; gap: 56px; padding-block: 48px 72px; }
-  .section-head { display: grid; gap: 6px; margin-bottom: 24px; max-width: 68ch; }
-  .section-head h2 { font-size: 26px; }
+  /* ---------- page sections (NPS Unigrid band headings, no eyebrow kickers) ---------- */
+  main { display: grid; gap: 60px; padding-block: 48px 72px; }
+  .section-head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-top: 14px;
+    border-top: 2px solid var(--pv-line-strong);
+    max-width: 72ch;
+  }
+  .section-head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  .section-head h2 { font-size: 26px; font-weight: 750; letter-spacing: -0.01em; }
+  .section-meta { font-family: var(--pv-mono); font-size: var(--np-text-sm); color: var(--pv-muted); }
   .section-head p { margin: 0; color: var(--pv-muted); }
-  .kicker { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pv-accent); font-weight: 700; }
 
   /* ---------- phone specimens ---------- */
   .phones { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
-  .phone-fig { margin: 0; width: 100%; max-width: 340px; display: grid; gap: 12px; }
+  .phone-fig { margin: 0; width: 100%; max-width: 356px; display: grid; gap: 12px; }
   .phone-fig figcaption { font-size: 14px; color: var(--pv-muted); }
-  .phone { padding: 10px; border: 1px solid var(--pv-line); border-radius: 30px; background: var(--pv-panel); }
-  .screen { border-radius: 22px; overflow: hidden; background: var(--np-paper); color: var(--np-ink); font-family: var(--np-font); font-size: var(--np-text-md); line-height: 1.45; }
-  .s-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 16px 22px; background: var(--np-sign); color: var(--np-on-sign); }
-  .s-eyebrow { margin: 0 0 4px; font-size: var(--np-text-sm); letter-spacing: 0.08em; color: var(--np-on-sign-muted); }
-  .s-title { margin: 0; font-size: var(--np-text-xl); font-weight: 700; }
-  .s-lang { display: inline-flex; flex-shrink: 0; white-space: nowrap; padding: 3px; border-radius: 999px; background: rgba(243, 238, 223, 0.12); font-size: 12px; font-weight: 600; }
-  .s-lang span { padding: 6px 10px; border-radius: 999px; color: var(--np-on-sign-muted); }
+  .phone { padding: 10px; border: 1px solid var(--pv-line-strong); border-radius: 30px; background: var(--pv-panel); box-shadow: var(--np-shadow-raised); }
+  .screen {
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--np-paper);
+    color: var(--np-ink);
+    font-family: var(--np-font);
+    font-size: var(--np-text-md);
+    line-height: 1.45;
+  }
+  .s-sign {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px 16px 22px;
+    background: var(--np-sign);
+    color: var(--np-on-sign);
+    border-bottom: 2px solid var(--np-sign-accent);
+    transition: background-color var(--np-duration) var(--np-ease), border-color var(--np-duration) var(--np-ease);
+  }
+  .s-sign-topo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.14;
+    color: var(--np-on-sign);
+  }
+  .s-sign > :not(.s-sign-topo) { position: relative; z-index: 1; }
+  .s-site { margin: 0 0 3px; font-size: var(--np-text-sm); font-weight: 600; color: var(--np-sign-accent); }
+  .s-title { margin: 0; font-size: var(--np-text-xl); line-height: 1.2; font-weight: 750; letter-spacing: -0.01em; }
+  .s-lang {
+    display: inline-flex;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--np-on-sign-line);
+    background: var(--np-on-sign-wash);
+    font-size: var(--np-text-sm);
+    font-weight: 600;
+  }
+  .s-lang span { padding: 5px 9px; border-radius: 999px; color: var(--np-on-sign-muted); }
   .s-lang .on { background: var(--np-on-sign); color: var(--np-sign); }
   .s-body { display: grid; gap: 12px; padding: 12px; }
-  .s-card { background: var(--np-surface); border: 1px solid var(--np-line); border-radius: var(--np-radius-lg); overflow: hidden; }
+  .s-card {
+    background: var(--np-surface);
+    border: 1px solid var(--np-line);
+    border-radius: var(--np-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--np-shadow);
+  }
   .s-row { display: flex; align-items: center; gap: 12px; min-height: var(--np-tap); padding: 0 14px; border-top: 1px solid var(--np-line); }
   .s-row:first-child { border-top: 0; }
-  .s-row .lbl { width: 7.5em; flex-shrink: 0; color: var(--np-ink-2); }
-  .s-row .lbl::before { content: "*"; color: var(--np-danger); margin-right: 2px; }
-  .s-row .val { flex: 1; font-variant-numeric: tabular-nums; }
-  .s-row .plate-val { font-weight: 600; letter-spacing: 0.08em; }
+  .s-row .lbl { width: 7.2em; flex-shrink: 0; color: var(--np-ink-2); font-size: var(--np-text-sm); font-weight: 500; }
+  .s-row .lbl::before { content: "*"; color: var(--np-danger); margin-right: 3px; }
+  .s-row .val { flex: 1; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .s-row .plate-val { font-weight: 700; letter-spacing: 0.08em; }
   .s-row .chev { color: var(--np-ink-3); }
-  .s-head { padding: 12px 14px 8px; }
-  .s-head::before { content: "*"; color: var(--np-danger); margin-right: 2px; }
+  .s-head { padding: 12px 14px 8px; font-size: var(--np-text-sm); font-weight: 600; color: var(--np-ink-2); }
+  .s-head::before { content: "*"; color: var(--np-danger); margin-right: 3px; }
   .tiles { display: grid; gap: 8px; padding: 0 14px 12px; }
-  .tile { display: flex; align-items: center; gap: 10px; min-height: var(--np-tap); padding: 0 12px; border: 1px solid var(--np-line); border-radius: var(--np-radius-md); }
-  .tile .radio { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--np-line); }
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: var(--np-tap);
+    padding: 0 12px;
+    border: 1px solid var(--np-line);
+    border-radius: var(--np-radius-md);
+    background: var(--np-surface);
+  }
+  .tile-left { display: flex; align-items: center; gap: 10px; }
+  .tile .radio { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--np-line-strong); background: var(--np-surface); }
+  .tile-code { font-family: var(--pv-mono); font-size: var(--np-text-sm); color: var(--np-ink-3); padding: 2px 6px; border-radius: var(--np-radius-sm); background: var(--np-surface-subtle); border: 1px solid var(--np-line); }
   .tile.on { border-color: var(--np-brand); background: var(--np-brand-soft); font-weight: 600; }
   .tile.on .radio { border: 5px solid var(--np-brand); }
-  .avail { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--np-brand-soft); }
-  .avail b { display: block; font-weight: 600; }
-  .avail small { font-size: var(--np-text-sm); color: var(--np-ink-2); }
-  .avail strong { font-size: var(--np-text-2xl); line-height: 1; font-weight: 800; color: var(--np-success); font-variant-numeric: tabular-nums; }
-  .s-btn { display: grid; place-items: center; min-height: 50px; border-radius: var(--np-radius-md); background: var(--np-brand); color: #fff; font-weight: 600; }
-  .s-btn.danger { background: var(--np-surface); color: var(--np-danger); border: 1px solid var(--np-danger); font-weight: 400; }
-  .s-foot { padding: 12px; border-top: 1px solid var(--np-line); }
+  .tile.on .tile-code { background: var(--np-surface); border-color: var(--np-brand); color: var(--np-brand); }
 
-  .pass-head { display: flex; justify-content: space-between; padding: 12px 14px; background: var(--np-success-soft); color: var(--np-success); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .pass-head span:first-child { font-size: var(--np-text-lg); }
-  .pass-main { padding: 20px 14px; text-align: center; }
-  .pass-park { font-size: var(--np-text-xl); font-weight: 700; }
-  .pass-main canvas { display: block; width: 144px; height: 144px; margin: 14px auto 10px; image-rendering: pixelated; }
+  /* mobile live capacity bar */
+  .avail {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid var(--np-line);
+    background: var(--np-surface-subtle);
+  }
+  .avail-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .avail b { display: block; font-size: var(--np-text-md); font-weight: 600; color: var(--np-ink); }
+  .avail small { font-size: var(--np-text-sm); color: var(--np-ink-3); font-variant-numeric: tabular-nums; }
+  .avail strong { font-size: var(--np-text-2xl); line-height: 1; font-weight: 800; color: var(--np-success); font-variant-numeric: tabular-nums; }
+  .cap-track { height: 7px; border-radius: 999px; background: var(--np-sunken); overflow: hidden; }
+  .cap-fill { display: block; height: 100%; border-radius: 999px; background: var(--np-success); }
+  .cap-fill.warn { background: var(--np-warning); }
+  .cap-fill.brand { background: var(--np-brand); }
+
+  .s-btn {
+    display: grid;
+    place-items: center;
+    min-height: 50px;
+    border-radius: var(--np-radius-md);
+    background: var(--np-brand);
+    color: var(--np-on-brand);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: background-color var(--np-duration-fast) var(--np-ease);
+  }
+  .s-btn.danger { background: var(--np-surface); color: var(--np-danger); border: 1px solid var(--np-danger); font-weight: 500; }
+  .s-foot { padding: 12px; border-top: 1px solid var(--np-line); background: var(--np-surface); }
+
+  /* gate permit specimen with QR scanner corner brackets */
+  .pass-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--np-success-soft);
+    color: var(--np-success);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid var(--np-line);
+  }
+  .pass-badge { display: inline-flex; align-items: center; gap: 7px; font-size: var(--np-text-lg); }
+  .pass-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pass-main { padding: 20px 16px 18px; text-align: center; }
+  .pass-park { font-size: var(--np-text-xl); font-weight: 750; letter-spacing: -0.01em; color: var(--np-ink); }
+  .qr-frame {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    margin: 16px auto 12px;
+    padding: 12px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-line);
+    border-radius: var(--np-radius-md);
+  }
+  .qr-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--np-brand);
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+  }
+  .qr-corner.tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 4px; }
+  .qr-corner.tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
+  .qr-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 4px; }
+  .qr-corner.br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 4px; }
+  .pass-main canvas { display: block; width: 144px; height: 144px; image-rendering: pixelated; }
   .pass-main p { margin: 0; font-size: var(--np-text-sm); color: var(--np-ink-2); }
-  .tear { position: relative; margin: 0 14px; border-top: 2px dashed var(--np-line); }
-  .tear::before, .tear::after { content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--np-line); background: var(--np-paper); }
-  .tear::before { left: -24px; } .tear::after { right: -24px; }
-  .stub { display: grid; gap: 10px; padding: 14px; }
+  .tear { position: relative; margin: 0 14px; border-top: 2px dashed var(--np-line-strong); }
+  .tear::before, .tear::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--np-line);
+    background: var(--np-paper);
+  }
+  .tear::before { left: -24px; }
+  .tear::after { right: -24px; }
+  .stub { display: grid; gap: 10px; padding: 14px; background: var(--np-surface-subtle); }
   .stub div { display: flex; justify-content: space-between; align-items: center; }
   .stub span:first-child { font-size: var(--np-text-sm); color: var(--np-ink-3); }
   .stub span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .plate { padding: 1px 8px; border: 2px solid var(--np-ink); border-radius: var(--np-radius-sm); font-size: var(--np-text-lg); font-weight: 700; letter-spacing: 0.08em; }
+  .plate {
+    padding: 2px 9px;
+    border: 2px solid var(--np-ink);
+    border-radius: var(--np-radius-sm);
+    background: var(--np-surface);
+    font-size: var(--np-text-lg);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--np-ink);
+  }
   .is-cancelled .pass-head { background: var(--np-neutral-soft); color: var(--np-neutral); }
   .is-cancelled .qr-block, .is-cancelled .cancel-btn { display: none; }
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--pv-fg); cursor: pointer; }
   .toggle input { width: 18px; height: 18px; accent-color: var(--np-brand); }
 
   /* ---------- admin specimen ---------- */
-  .admin-scroll { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: 14px; }
-  .admin { display: grid; grid-template-columns: 188px 1fr; min-width: 760px; background: var(--np-paper); color: var(--np-ink); font-family: var(--np-font); font-size: 14px; }
-  .a-side { background: var(--np-sign); padding: 0 10px 16px; }
-  .a-logo { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 6px; color: var(--np-on-sign); font-weight: 600; }
+  .admin-scroll { overflow-x: auto; border: 1px solid var(--pv-line-strong); border-radius: var(--np-radius-lg); box-shadow: var(--np-shadow-raised); }
+  .admin { display: grid; grid-template-columns: 196px 1fr; min-width: 780px; background: var(--np-paper); color: var(--np-ink); font-family: var(--np-font); font-size: 14px; }
+  .a-side { background: var(--np-sign); padding: 0 10px 16px; border-right: 1px solid var(--np-on-sign-line); }
+  .a-logo { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 6px; margin-bottom: 8px; border-bottom: 1px solid var(--np-on-sign-line); color: var(--np-on-sign); font-weight: 700; }
   .a-logo .plaque { width: 32px; height: 32px; font-size: 18px; border-radius: 6px; }
-  .a-item { display: block; padding: 10px 12px; margin-bottom: 4px; border-radius: var(--np-radius-md); color: var(--np-on-sign-muted); }
-  .a-item.on { background: var(--np-brand); color: #fff; }
+  .a-item { position: relative; display: block; padding: 10px 12px; margin-bottom: 4px; border-radius: var(--np-radius-md); color: var(--np-on-sign-muted); }
+  .a-item.on { background: var(--np-on-sign-active); color: var(--np-on-sign); font-weight: 600; box-shadow: inset 3px 0 0 var(--np-sign-accent); }
   .a-main { display: grid; align-content: start; }
-  .a-top { display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 20px; background: var(--np-surface); box-shadow: 0 1px 0 var(--np-line); font-weight: 700; font-size: 17px; }
-  .a-top small { font-weight: 400; font-size: 13px; color: var(--np-ink-2); }
+  .a-top { display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 20px; background: var(--np-surface); border-bottom: 1px solid var(--np-line); font-weight: 700; font-size: 17px; }
+  .a-top small { font-weight: 500; font-size: 13px; color: var(--np-ink-2); }
   .a-content { display: grid; gap: 16px; padding: 20px; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stat { display: flex; gap: 12px; align-items: center; padding: 14px; background: var(--np-surface); border-radius: var(--np-radius-lg); box-shadow: var(--np-shadow); }
-  .stat i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--np-brand-soft); color: var(--np-brand); font-style: normal; font-weight: 800; }
+  .stat { display: flex; gap: 12px; align-items: center; padding: 14px; background: var(--np-surface); border: 1px solid var(--np-line); border-radius: var(--np-radius-lg); box-shadow: var(--np-shadow); }
+  .stat i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--np-radius-md); background: var(--np-brand-soft); color: var(--np-brand); font-style: normal; font-weight: 800; }
   .stat b { display: block; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .stat small { color: var(--np-ink-3); font-size: 12px; }
-  .table { background: var(--np-surface); border-radius: var(--np-radius-lg); box-shadow: var(--np-shadow); overflow: hidden; }
+
+  /* admin live lot capacity bars */
+  .cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cap-card {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    background: var(--np-surface);
+    border: 1px solid var(--np-line);
+    border-radius: var(--np-radius-lg);
+    box-shadow: var(--np-shadow);
+  }
+  .cap-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cap-card-name { font-weight: 600; color: var(--np-ink); }
+  .cap-card-num { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--np-ink-2); }
+  .cap-card-num.warn { color: var(--np-warning); }
+  .cap-card-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--np-ink-3); font-variant-numeric: tabular-nums; }
+
+  .table { background: var(--np-surface); border: 1px solid var(--np-line); border-radius: var(--np-radius-lg); box-shadow: var(--np-shadow); overflow: hidden; }
   .tr { display: grid; grid-template-columns: 160px 1fr 110px 100px; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--np-line); font-variant-numeric: tabular-nums; }
-  .tr.th { border-top: 0; background: var(--np-paper); color: var(--np-ink-2); font-weight: 600; font-size: 13px; }
+  .tr.th { border-top: 0; background: var(--np-surface-subtle); color: var(--np-ink-2); font-weight: 600; font-size: 13px; }
   .tr .pl { font-weight: 700; letter-spacing: 0.04em; }
-  .tag { justify-self: start; padding: 1px 10px; border-radius: 999px; font-size: 12px; background: var(--np-success-soft); color: var(--np-success); }
+  .tag { justify-self: start; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--np-success-soft); color: var(--np-success); }
   .tag.off { background: var(--np-neutral-soft); color: var(--np-neutral); }
 
   /* ---------- token board ---------- */
   .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
-  .panel { min-width: 0; padding: 20px; background: var(--pv-panel); border: 1px solid var(--pv-line); border-radius: 12px; }
-  .panel h3 { font-size: 16px; margin-bottom: 4px; }
+  .panel { min-width: 0; padding: 20px; background: var(--pv-panel); border: 1px solid var(--pv-line); border-radius: var(--np-radius-lg); }
+  .panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
   .panel > p { margin: 0 0 14px; font-size: 14px; color: var(--pv-muted); }
   .sw { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--pv-line); }
-  .chip { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--pv-line); }
+  .chip { width: 40px; height: 40px; border-radius: var(--np-radius-md); border: 1px solid var(--pv-line-strong); }
   .chip.pair { display: grid; place-items: center; font-weight: 800; font-size: 15px; }
   .sw code { display: block; font-size: 13px; overflow-wrap: anywhere; }
   .sw .hex { font-family: var(--pv-mono); font-size: 12px; color: var(--pv-muted); }
   .ratio { font-family: var(--pv-mono); font-size: 12px; font-weight: 700; white-space: nowrap; }
   .ratio[data-grade="AAA"], .ratio[data-grade="AA"] { color: var(--pv-pass); }
   .ratio[data-grade="fail"] { color: var(--pv-fail); }
-  .type-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--pv-line); }
+  .type-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--pv-line); }
   .type-row code { font-size: 12px; color: var(--pv-muted); }
-  .type-row span { font-family: var(--np-font); overflow-wrap: anywhere; line-height: 1.25; }
-  .space-row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; padding: 5px 0; }
+  .type-row span { font-family: var(--np-font); overflow-wrap: anywhere; line-height: 1.2; }
+  .space-row { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; padding: 5px 0; }
   .space-row code { font-size: 12px; color: var(--pv-muted); }
   .space-row i { display: block; height: 12px; background: var(--pv-accent); border-radius: 2px; }
-  .radii { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; }
+  .radii { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pv-line); }
   .radii div { display: grid; gap: 6px; justify-items: center; font-size: 12px; color: var(--pv-muted); }
   .radii i { width: 56px; height: 40px; border: 2px solid var(--pv-accent); }
+  .motion-list { display: grid; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pv-line); font-size: 12px; color: var(--pv-muted); }
+  .motion-list div { display: flex; justify-content: space-between; gap: 12px; }
 
   /* ---------- configure ---------- */
   .config { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; align-items: start; }
-  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--pv-code); border-radius: 10px; font: 13px/1.7 var(--pv-mono); }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--pv-code); border: 1px solid var(--pv-line); border-radius: var(--np-radius-md); font: 13px/1.7 var(--pv-mono); }
   .rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
   .rules li::marker { color: var(--pv-accent); }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    .band, .plaque, .preset, .name-input, .s-sign, .s-btn { transition: none !important; }
+  }
 </style>
+</head>
+<body>
 
 <header class="band">
+  <svg class="band-topo" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M-40 280 C 160 220, 320 260, 520 180 C 720 100, 940 160, 1240 60" />
+      <path d="M-40 240 C 180 175, 340 220, 540 140 C 740 60, 960 115, 1240 20" />
+      <path d="M-40 200 C 200 130, 360 175, 560 95 C 760 15, 980 75, 1240 -20" />
+      <path d="M-40 315 C 190 265, 370 295, 590 220 C 790 150, 980 205, 1240 115" />
+      <path d="M40 340 C 260 295, 450 325, 670 255 C 860 195, 1020 245, 1240 175" />
+    </g>
+  </svg>
   <div class="wrap">
-    <p class="band-eyebrow">Design system · visitor parking booking</p>
-    <div class="band-title">
-      <span class="plaque" aria-hidden="true">P</span>
-      <h1>Trailhead</h1>
+    <div class="band-head">
+      <div class="band-title">
+        <span class="plaque" aria-hidden="true">P</span>
+        <div>
+          <h1>Trailhead</h1>
+          <p class="band-sub">Architectural Park Wayfinding · Visitor Parking System</p>
+        </div>
+      </div>
+      <p class="lede">Swiss Alpine and Japanese National Park signage translated into outdoor-legible software for parks in any country. Switch visitors, biome preset, and park name below — every screen and contrast ratio reads directly from <code>packages/ui/src/tokens.css</code>.</p>
     </div>
-    <p class="lede">The booking app styled like park signage, for parks in any country. Pick who your visitors are, a biome preset and a park name. Every screen on this page restyles from the same token file the apps ship.</p>
+    <div class="band-rule" aria-hidden="true"></div>
     <div class="controls">
       <div>
         <span class="control-label" id="region-label">Visitors · <code>VITE_REGION</code></span>
@@ -211,50 +476,87 @@
 <main class="wrap">
   <section>
     <div class="section-head">
-      <span class="kicker">Visitor H5 · Vant</span>
-      <h2>Booked at the trailhead, checked at the gate</h2>
-      <p>The signboard header and park tiles make the form easy to read and tap outdoors, one-handed. The pass is shaped like a paper permit so staff can check plate, park, date and status from a car window. In China mode the plate comes from a province keyboard. In international mode it is typed in any script, and the phone number carries its country code. Example data.</p>
+      <div class="section-head-row">
+        <h2>Booked at the trailhead, checked at the gate</h2>
+        <span class="section-meta">Visitor H5 · Vant</span>
+      </div>
+      <p>The topographic signboard header, lot-first selection tiles, and live capacity bar make booking legible in direct sunlight, one-handed. The gate permit frames the QR code with corner brackets above a notched tear line and high-contrast plate box so staff verify arrivals from a car window in two seconds. Example data.</p>
     </div>
     <div class="phones">
       <figure class="phone-fig">
         <div class="phone"><div class="screen" lang="zh-CN">
           <div class="s-sign">
-            <div><p class="s-eyebrow" data-site>武夷山国家公园</p><p class="s-title" data-t="bookTitle">访客停车预约</p></div>
+            <svg class="s-sign-topo" viewBox="0 0 360 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M-20 92 C 70 66, 150 84, 240 48 C 295 26, 330 42, 380 18" />
+                <path d="M-20 68 C 80 42, 160 62, 250 24 C 305 2, 340 18, 380 -6" />
+                <path d="M-20 112 C 90 88, 175 104, 270 70 C 318 52, 345 64, 380 44" />
+              </g>
+            </svg>
+            <div><p class="s-site" data-site>武夷山国家公园</p><p class="s-title" data-t="bookTitle">访客停车预约</p></div>
             <div class="s-lang"><span data-lang="en">EN</span><span data-lang="zh" class="on">中文</span></div>
           </div>
           <div class="s-body">
             <div class="s-card">
-              <div class="s-row"><span class="lbl" data-t="plate">车牌号</span><span class="val plate-val" data-t="plateVal">闽F12345</span><span class="chev">›</span></div>
-              <div class="s-row"><span class="lbl" data-t="phone">手机号</span><span class="val" data-t="phoneVal">13800138000</span></div>
-            </div>
-            <div class="s-card">
               <div class="s-head" data-t="location">预约位置</div>
               <div class="tiles">
-                <div class="tile on"><span class="radio"></span><span data-t="lotA">桐木关停车场</span></div>
-                <div class="tile"><span class="radio"></span><span data-t="lotB">九曲溪南门停车场</span></div>
+                <div class="tile on">
+                  <span class="tile-left"><span class="radio"></span><span data-t="lotA">桐木关停车场</span></span>
+                  <span class="tile-code" data-t="countryCode">CN</span>
+                </div>
+                <div class="tile">
+                  <span class="tile-left"><span class="radio"></span><span data-t="lotB">九曲溪南门停车场</span></span>
+                  <span class="tile-code" data-t="countryCode">CN</span>
+                </div>
               </div>
               <div class="s-row"><span class="lbl" data-t="date">预约日期</span><span class="val">2026-10-18</span><span class="chev">›</span></div>
-              <div class="avail"><div><b data-t="left">剩余车位</b><small data-t="total">车位总数 40</small></div><strong>12</strong></div>
+              <div class="avail">
+                <div class="avail-top">
+                  <div><b data-t="left">剩余车位</b><small data-t="total">已约 28 / 总计 40</small></div>
+                  <strong>12</strong>
+                </div>
+                <div class="cap-track" aria-hidden="true"><span class="cap-fill" style="width:30%"></span></div>
+              </div>
+            </div>
+            <div class="s-card">
+              <div class="s-row"><span class="lbl" data-t="plate">车牌号</span><span class="val plate-val" data-t="plateVal">闽F12345</span><span class="chev">›</span></div>
+              <div class="s-row"><span class="lbl" data-t="phone">手机号</span><span class="val" data-t="phoneVal">13800138000</span></div>
             </div>
           </div>
           <div class="s-foot"><div class="s-btn" data-t="submit">提交</div></div>
         </div></div>
-        <figcaption>Booking form. The availability count is the largest number on the screen and turns red when the lot is full.</figcaption>
+        <figcaption>Booking form. The lot picker sits above the plate field so each lot's country determines plate input; the 36px count and live capacity bar anchor availability.</figcaption>
       </figure>
 
       <figure class="phone-fig">
         <div class="phone"><div class="screen" id="pass-screen" lang="zh-CN">
           <div class="s-sign">
-            <div><p class="s-eyebrow" data-site>武夷山国家公园</p><p class="s-title" data-t="passTitle">停车预约凭证</p></div>
+            <svg class="s-sign-topo" viewBox="0 0 360 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M-20 92 C 70 66, 150 84, 240 48 C 295 26, 330 42, 380 18" />
+                <path d="M-20 68 C 80 42, 160 62, 250 24 C 305 2, 340 18, 380 -6" />
+                <path d="M-20 112 C 90 88, 175 104, 270 70 C 318 52, 345 64, 380 44" />
+              </g>
+            </svg>
+            <div><p class="s-site" data-site>武夷山国家公园</p><p class="s-title" data-t="passTitle">停车预约凭证</p></div>
             <div class="s-lang"><span data-lang="en">EN</span><span data-lang="zh" class="on">中文</span></div>
           </div>
           <div class="s-body">
             <div class="s-card">
-              <div class="pass-head"><span id="pass-status">预约成功</span><span>2026-10-18</span></div>
+              <div class="pass-head">
+                <span class="pass-badge"><span class="pass-dot" aria-hidden="true"></span><span id="pass-status">预约成功</span></span>
+                <span>2026-10-18</span>
+              </div>
               <div class="pass-main">
                 <div class="pass-park" data-t="lotA">桐木关停车场</div>
                 <div class="qr-block">
-                  <canvas id="qr" width="29" height="29" aria-label="Example QR code"></canvas>
+                  <div class="qr-frame">
+                    <span class="qr-corner tl" aria-hidden="true"></span>
+                    <span class="qr-corner tr" aria-hidden="true"></span>
+                    <span class="qr-corner bl" aria-hidden="true"></span>
+                    <span class="qr-corner br" aria-hidden="true"></span>
+                    <canvas id="qr" width="29" height="29" aria-label="Example QR code"></canvas>
+                  </div>
                   <p><span data-t="notice1">入场时请向工作人员</span><br><span data-t="notice2">出示此预约二维码</span></p>
                 </div>
               </div>
@@ -268,16 +570,18 @@
           </div>
         </div></div>
         <label class="toggle"><input type="checkbox" id="cancelled"> Show a cancelled pass</label>
-        <figcaption>Parking pass. A cancelled pass loses its QR and its cancel button. The status is written out, not shown by color alone.</figcaption>
+        <figcaption>Gate permit. Corner scanner brackets target the QR; cancelling removes the QR and action button while writing status explicitly.</figcaption>
       </figure>
     </div>
   </section>
 
   <section>
     <div class="section-head">
-      <span class="kicker">Admin console · Element Plus</span>
-      <h2>The same sign, on the staff side</h2>
-      <p>The sidebar and login use the signboard. Element Plus's whole primary ramp comes from the brand token. The four counters share one accent because they are the same kind of number.</p>
+      <div class="section-head-row">
+        <h2>The same signboard, on the staff side</h2>
+        <span class="section-meta">Admin console · Element Plus</span>
+      </div>
+      <p>The sidebar and login share the dark signboard and brass/mineral active marker. Four counters use one unified brand accent, live lot capacity bars surface saturation before a lot fills, and tables sit on mineral stone hairlines.</p>
     </div>
     <div class="admin-scroll">
       <div class="admin" lang="zh-CN">
@@ -294,6 +598,24 @@
               <div class="stat"><i data-t="iMonth">月</i><div><b>534</b><small data-t="statMonth">本月预约</small></div></div>
               <div class="stat"><i data-t="iYear">年</i><div><b>4,812</b><small data-t="statYear">本年预约</small></div></div>
             </div>
+            <div class="cap-grid">
+              <div class="cap-card">
+                <div class="cap-card-head">
+                  <span class="cap-card-name" data-t="lotA">桐木关停车场</span>
+                  <span class="cap-card-num">28 / 40</span>
+                </div>
+                <div class="cap-track" aria-hidden="true"><span class="cap-fill brand" style="width:70%"></span></div>
+                <div class="cap-card-foot"><span data-t="capBooked">今日占用率 70%</span><span data-t="capLeftA">余 12 位</span></div>
+              </div>
+              <div class="cap-card">
+                <div class="cap-card-head">
+                  <span class="cap-card-name" data-t="lotB">九曲溪南门停车场</span>
+                  <span class="cap-card-num warn">36 / 40</span>
+                </div>
+                <div class="cap-track" aria-hidden="true"><span class="cap-fill warn" style="width:90%"></span></div>
+                <div class="cap-card-foot"><span data-t="capNearFull">今日占用率 90%</span><span data-t="capLeftB">余 4 位</span></div>
+              </div>
+            </div>
             <div class="table">
               <div class="tr th"><span data-t="plate">车牌号</span><span data-t="lot">停车场</span><span data-t="date">预约日期</span><span data-t="status">状态</span></div>
               <div class="tr"><span class="pl" data-t="plateVal">闽F12345</span><span data-t="lotA">桐木关停车场</span><span>2026-10-18</span><span class="tag" data-t="confirmed">预约成功</span></div>
@@ -308,54 +630,60 @@
 
   <section>
     <div class="section-head">
-      <span class="kicker">Tokens · packages/ui/src/tokens.css</span>
-      <h2>What a park changes, and what it never changes</h2>
-      <p>Values and contrast ratios are read live from the token file. Switch presets above and the brand panel updates.</p>
+      <div class="section-head-row">
+        <h2>What a park changes, and what it never changes</h2>
+        <span class="section-meta">packages/ui/src/tokens.css</span>
+      </div>
+      <p>Values and WCAG 2.1 contrast ratios are calculated live from the token file. Switch biome presets above to inspect all four palettes.</p>
     </div>
     <div class="board">
       <div class="panel">
         <h3>Brand · per park</h3>
-        <p>Six tokens, four of them set per preset.</p>
-        <div class="sw"><span class="chip pair" style="background:var(--np-brand);color:#fff">A</span><div><code>--np-brand</code><span class="hex" data-hex="--np-brand"></span></div><span class="ratio" data-fg="#ffffff" data-bg="--np-brand"></span></div>
-        <div class="sw"><span class="chip" style="background:var(--np-brand-strong)"></span><div><code>--np-brand-strong</code><span class="hex" data-hex="--np-brand-strong"></span></div><span class="ratio" data-fg="#ffffff" data-bg="--np-brand-strong"></span></div>
+        <p>Six biome tokens change per preset; all pairings pass AAA.</p>
+        <div class="sw"><span class="chip pair" style="background:var(--np-brand);color:var(--np-on-brand)">A</span><div><code>--np-brand</code><span class="hex" data-hex="--np-brand"></span></div><span class="ratio" data-fg="--np-on-brand" data-bg="--np-brand"></span></div>
+        <div class="sw"><span class="chip pair" style="background:var(--np-brand-strong);color:var(--np-on-brand)">A</span><div><code>--np-brand-strong</code><span class="hex" data-hex="--np-brand-strong"></span></div><span class="ratio" data-fg="--np-on-brand" data-bg="--np-brand-strong"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-brand-soft);color:var(--np-ink)">A</span><div><code>--np-brand-soft</code><span class="hex" data-hex="--np-brand-soft"></span></div><span class="ratio" data-fg="--np-ink" data-bg="--np-brand-soft"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-sign);color:var(--np-on-sign)">A</span><div><code>--np-sign + on-sign</code><span class="hex" data-hex="--np-sign"></span></div><span class="ratio" data-fg="--np-on-sign" data-bg="--np-sign"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-sign);color:var(--np-on-sign-muted)">A</span><div><code>--np-on-sign-muted</code><span class="hex" data-hex="--np-on-sign-muted"></span></div><span class="ratio" data-fg="--np-on-sign-muted" data-bg="--np-sign"></span></div>
+        <div class="sw"><span class="chip pair" style="background:var(--np-sign);color:var(--np-sign-accent)">A</span><div><code>--np-sign-accent</code><span class="hex" data-hex="--np-sign-accent"></span></div><span class="ratio" data-fg="--np-sign-accent" data-bg="--np-sign"></span></div>
       </div>
 
       <div class="panel">
         <h3>Status · every park</h3>
-        <p>Fixed so staff read every deployment the same way.</p>
+        <p>Fixed across biomes so staff read every deployment identically.</p>
         <div class="sw"><span class="chip pair" style="background:var(--np-success-soft);color:var(--np-success)">✓</span><div><code>success</code><span class="hex">预约成功 · lots available</span></div><span class="ratio" data-fg="--np-success" data-bg="--np-success-soft"></span></div>
-        <div class="sw"><span class="chip pair" style="background:var(--np-warning-soft);color:var(--np-warning)">!</span><div><code>warning</code><span class="hex">Caution, form hints</span></div><span class="ratio" data-fg="--np-warning" data-bg="--np-warning-soft"></span></div>
-        <div class="sw"><span class="chip pair" style="background:var(--np-danger-soft);color:var(--np-danger)">×</span><div><code>danger</code><span class="hex">Full, errors, cancel</span></div><span class="ratio" data-fg="--np-danger" data-bg="--np-danger-soft"></span></div>
+        <div class="sw"><span class="chip pair" style="background:var(--np-warning-soft);color:var(--np-warning)">!</span><div><code>warning</code><span class="hex">Near full · form hints</span></div><span class="ratio" data-fg="--np-warning" data-bg="--np-warning-soft"></span></div>
+        <div class="sw"><span class="chip pair" style="background:var(--np-danger-soft);color:var(--np-danger)">×</span><div><code>danger</code><span class="hex">Full · errors · cancel</span></div><span class="ratio" data-fg="--np-danger" data-bg="--np-danger-soft"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-neutral-soft);color:var(--np-neutral)">–</span><div><code>neutral</code><span class="hex">已取消 · inactive</span></div><span class="ratio" data-fg="--np-neutral" data-bg="--np-neutral-soft"></span></div>
       </div>
 
       <div class="panel">
-        <h3>Ground and ink</h3>
-        <p>Lichen-grey neutrals, measured on page paper.</p>
+        <h3>Ground, lines and ink</h3>
+        <p>Mineral stone neutrals, measured on page paper.</p>
         <div class="sw"><span class="chip" style="background:var(--np-paper)"></span><div><code>--np-paper</code><span class="hex" data-hex="--np-paper"></span></div><span></span></div>
+        <div class="sw"><span class="chip" style="background:var(--np-surface-subtle)"></span><div><code>--np-surface-subtle</code><span class="hex" data-hex="--np-surface-subtle"></span></div><span></span></div>
+        <div class="sw"><span class="chip" style="background:var(--np-sunken)"></span><div><code>--np-sunken</code><span class="hex" data-hex="--np-sunken"></span></div><span></span></div>
+        <div class="sw"><span class="chip" style="background:var(--np-line)"></span><div><code>--np-line</code><span class="hex" data-hex="--np-line"></span></div><span></span></div>
+        <div class="sw"><span class="chip" style="background:var(--np-line-strong)"></span><div><code>--np-line-strong</code><span class="hex" data-hex="--np-line-strong"></span></div><span></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-paper);color:var(--np-ink)">A</span><div><code>--np-ink</code><span class="hex" data-hex="--np-ink"></span></div><span class="ratio" data-fg="--np-ink" data-bg="--np-paper"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-paper);color:var(--np-ink-2)">A</span><div><code>--np-ink-2</code><span class="hex" data-hex="--np-ink-2"></span></div><span class="ratio" data-fg="--np-ink-2" data-bg="--np-paper"></span></div>
         <div class="sw"><span class="chip pair" style="background:var(--np-paper);color:var(--np-ink-3)">A</span><div><code>--np-ink-3</code><span class="hex" data-hex="--np-ink-3"></span></div><span class="ratio" data-fg="--np-ink-3" data-bg="--np-paper"></span></div>
-        <div class="sw"><span class="chip" style="background:var(--np-line)"></span><div><code>--np-line</code><span class="hex" data-hex="--np-line"></span></div><span></span></div>
       </div>
 
       <div class="panel">
         <h3>Type · system faces</h3>
-        <p>No web fonts: blocked in mainland China and too heavy for CJK.</p>
-        <div class="type-row"><code>2xl · 30</code><span style="font-size:30px;font-weight:800">12 剩余</span></div>
-        <div class="type-row"><code>xl · 22</code><span style="font-size:22px;font-weight:700">访客停车预约</span></div>
-        <div class="type-row"><code>lg · 17</code><span style="font-size:17px;font-weight:700;letter-spacing:.08em">闽F12345</span></div>
+        <p>System fonts only: reliable offline and zero CJK download cost.</p>
+        <div class="type-row"><code>2xl · 36</code><span style="font-size:36px;font-weight:800;font-variant-numeric:tabular-nums">12 剩余</span></div>
+        <div class="type-row"><code>xl · 24</code><span style="font-size:24px;font-weight:750">访客停车预约</span></div>
+        <div class="type-row"><code>lg · 18</code><span style="font-size:18px;font-weight:700;letter-spacing:.08em">闽F12345</span></div>
         <div class="type-row"><code>md · 15</code><span style="font-size:15px">桐木关停车场 · body</span></div>
         <div class="type-row"><code>sm · 13</code><span style="font-size:13px">入场时请向工作人员出示预约二维码</span></div>
         <div class="type-row"><code>xs · 12</code><span style="font-size:12px">EN / 中文</span></div>
       </div>
 
       <div class="panel">
-        <h3>Space and shape</h3>
-        <p>4px grid. Tap targets at least 48px.</p>
+        <h3>Space, shape and motion</h3>
+        <p>4px grid. Tap targets at least 48px. Explicit transitions only.</p>
         <div class="space-row"><code>space-1 · 4</code><i style="width:4px"></i></div>
         <div class="space-row"><code>space-2 · 8</code><i style="width:8px"></i></div>
         <div class="space-row"><code>space-3 · 12</code><i style="width:12px"></i></div>
@@ -366,7 +694,12 @@
         <div class="radii">
           <div><i style="border-radius:4px"></i>sm 4 · plate</div>
           <div><i style="border-radius:8px"></i>md 8 · button</div>
-          <div><i style="border-radius:12px"></i>lg 12 · card</div>
+          <div><i style="border-radius:14px"></i>lg 14 · card</div>
+        </div>
+        <div class="motion-list">
+          <div><code>--np-ease</code><span>cubic-bezier(0.22, 1, 0.36, 1)</span></div>
+          <div><code>--np-duration-fast</code><span>150ms</span></div>
+          <div><code>--np-duration</code><span>210ms</span></div>
         </div>
       </div>
     </div>
@@ -374,17 +707,19 @@
 
   <section>
     <div class="section-head">
-      <span class="kicker">Deploy</span>
-      <h2>Brand a new park in one build command</h2>
-      <p>All variables are optional. With none set you get the mainland-China H5 that is already deployed. On the server, set <code>TZ</code> to the park's time zone. The API contract and the gate QR payload stay the same.</p>
+      <div class="section-head-row">
+        <h2>Brand a new park in one build command</h2>
+        <span class="section-meta">Deploy</span>
+      </div>
+      <p>All variables are optional. With none set you get the mainland-China H5 that is already deployed. On the server, set <code>PARK_TIME_ZONE</code> to the park's IANA time zone. The API contract and gate QR payload never change.</p>
     </div>
     <div class="config">
       <pre id="cmd"></pre>
       <ul class="rules">
-        <li>Style through <code>--np-*</code> or the <code>--van-*</code>, <code>--el-*</code> and <code>--cp-*</code> aliases mapped from them. Never write hex values in views.</li>
-        <li>Add a preset with one <code>:root[data-park]</code> block of four hex values. Keep white on brand at 4.5:1 or higher and cream on sign at 7:1 or higher.</li>
-        <li>Don't use <code>color-mix()</code> in the public H5, because older WeChat WebViews lack it.</li>
-        <li>Destructive actions use plain danger buttons, never brand-primary ones.</li>
+        <li>Style through <code>--np-*</code> or the <code>--van-*</code>, <code>--el-*</code> and <code>--cp-*</code> aliases mapped from them. Never write hex literals in views.</li>
+        <li>Add a preset with one <code>:root[data-park]</code> block of six hex values. Keep white on brand at 4.5:1+ and cream, muted, and accent on sign at 7:1+.</li>
+        <li>Never use <code>color-mix()</code> in <code>tokens.css</code>, <code>PlateKeyboard.vue</code>, or the public H5, because older WeChat WebViews lack it.</li>
+        <li>Never use <code>transition: all</code>; animate explicit properties and honor <code>prefers-reduced-motion</code>.</li>
       </ul>
     </div>
   </section>
@@ -453,23 +788,25 @@
   const COPY = {
     cn: {
       site: '武夷山国家公园', lang: 'zh-CN', bookTitle: '访客停车预约', passTitle: '停车预约凭证',
-      plate: '车牌号', plateVal: '闽F12345', plate2: '粤A88K21', plate3: '沪C6D901', phone: '手机号', phoneVal: '13800138000',
+      countryCode: 'CN', plate: '车牌号', plateVal: '闽F12345', plate2: '粤A88K21', plate3: '沪C6D901', phone: '手机号', phoneVal: '13800138000',
       location: '预约位置', lotA: '桐木关停车场', lotB: '九曲溪南门停车场', lot: '停车场', date: '预约日期', status: '状态',
-      left: '剩余车位', total: '车位总数 40', submit: '提交', notice1: '入场时请向工作人员', notice2: '出示此预约二维码',
+      left: '剩余车位', total: '已约 28 / 总计 40', submit: '提交', notice1: '入场时请向工作人员', notice2: '出示此预约二维码',
       cancel: '取消预约', confirmed: '预约成功', cancelled: '已取消', brand: '停车场管理',
       navHome: '首页', navLots: '停车场管理', navBookings: '预约记录', navAdmins: '管理员',
       statDay: '当日预约', statWeek: '本周预约', statMonth: '本月预约', statYear: '本年预约',
       iDay: '日', iWeek: '周', iMonth: '月', iYear: '年',
+      capBooked: '今日占用率 70%', capLeftA: '余 12 位', capNearFull: '今日占用率 90%', capLeftB: '余 4 位',
     },
     intl: {
       site: 'Fiordland National Park', lang: 'en', bookTitle: 'Visitor Parking Booking', passTitle: 'Parking Pass',
-      plate: 'License Plate', plateVal: 'AB12 CDE', plate2: 'M-AB 1234', plate3: '品川 300 さ 12-34', phone: 'Phone Number', phoneVal: '+447700900123',
+      countryCode: 'NZ', plate: 'License Plate', plateVal: 'AB12 CDE', plate2: 'M-AB 1234', plate3: '品川 300 さ 12-34', phone: 'Phone Number', phoneVal: '+447700900123',
       location: 'Booking Location', lotA: 'Te Anau Downs Car Park', lotB: 'Milford Sound Visitor Lot', lot: 'Parking Lot', date: 'Booking Date', status: 'Status',
-      left: 'Available Spaces', total: 'Total Spaces 40', submit: 'Submit', notice1: 'Show this QR code to staff', notice2: 'at the entrance',
+      left: 'Available Spaces', total: '28 booked · 40 total', submit: 'Submit', notice1: 'Show this QR code to staff', notice2: 'at the entrance',
       cancel: 'Cancel Booking', confirmed: 'Confirmed', cancelled: 'Cancelled', brand: 'Parking Management',
       navHome: 'Dashboard', navLots: 'Parking Lots', navBookings: 'Booking Records', navAdmins: 'Administrators',
       statDay: 'Today', statWeek: 'This week', statMonth: 'This month', statYear: 'This year',
       iDay: 'D', iWeek: 'W', iMonth: 'M', iYear: 'Y',
+      capBooked: '70% occupied today', capLeftA: '12 left', capNearFull: '90% occupied today', capLeftB: '4 left',
     },
   }
   let region = store.get('np-region') === 'intl' ? 'intl' : 'cn'
@@ -516,18 +853,20 @@
     const n = 29
     let seed = 7
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-    g.fillStyle = '#fff'
+    g.fillStyle = '#ffffff'
     g.fillRect(0, 0, n, n)
-    g.fillStyle = '#1b201c'
+    g.fillStyle = '#141915'
     for (let y = 2; y < n - 2; y++) for (let x = 2; x < n - 2; x++) if (rnd() > 0.52) g.fillRect(x, y, 1, 1)
     for (const [fx, fy] of [[2, 2], [n - 9, 2], [2, n - 9]]) {
-      g.fillStyle = '#fff'; g.fillRect(fx - 1, fy - 1, 9, 9)
-      g.fillStyle = '#1b201c'; g.fillRect(fx, fy, 7, 7)
-      g.fillStyle = '#fff'; g.fillRect(fx + 1, fy + 1, 5, 5)
-      g.fillStyle = '#1b201c'; g.fillRect(fx + 2, fy + 2, 3, 3)
+      g.fillStyle = '#ffffff'; g.fillRect(fx - 1, fy - 1, 9, 9)
+      g.fillStyle = '#141915'; g.fillRect(fx, fy, 7, 7)
+      g.fillStyle = '#ffffff'; g.fillRect(fx + 1, fy + 1, 5, 5)
+      g.fillStyle = '#141915'; g.fillRect(fx + 2, fy + 2, 3, 3)
     }
   })()
 
   applyRegion()
   render()
 </script>
+</body>
+</html>

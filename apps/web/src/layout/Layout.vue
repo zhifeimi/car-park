@@ -1,11 +1,40 @@
 <template>
   <el-container class="layout-container">
     <el-aside :width="sidebarWidth" class="layout-aside">
+      <svg class="aside-topo" viewBox="0 0 236 180" fill="none" aria-hidden="true">
+        <path d="M-20 26C32 18 76 48 128 36C174 26 206 -4 256 12" stroke="currentColor" stroke-width="1" />
+        <path d="M-20 58C24 44 68 78 122 64C168 52 208 24 256 42" stroke="currentColor" stroke-width="1" />
+        <path d="M-20 92C28 76 74 108 134 90C180 76 212 52 256 72" stroke="currentColor" stroke-width="1" />
+        <path d="M-20 128C34 114 82 138 142 120C188 106 218 86 256 106" stroke="currentColor" stroke-width="1" />
+        <path d="M24 162C76 146 120 162 174 144C208 132 232 118 256 134" stroke="currentColor" stroke-width="1" />
+      </svg>
+
       <div class="logo">
-        <span class="logo-icon">P</span>
+        <svg class="logo-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path
+            d="M6 30V15C6 9.477 10.477 5 16 5h4c5.523 0 10 4.477 10 10v15"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M4 30h28"
+            stroke="var(--cp-sign-accent)"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M14 25V12.5h5a4.25 4.25 0 0 1 0 8.5h-5"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
         <span class="logo-text">{{ t('nav.brandTitle') }}</span>
       </div>
-      <el-menu :default-active="route.path" router>
+
+      <el-menu :default-active="route.path" router class="aside-menu">
         <el-menu-item index="/dashboard">
           <el-icon><HomeFilled /></el-icon>
           <span>{{ t('nav.dashboard') }}</span>
@@ -24,10 +53,11 @@
         </el-menu-item>
       </el-menu>
     </el-aside>
-    <el-container>
+
+    <el-container class="layout-shell">
       <el-header class="layout-header">
         <div class="header-left">
-          <h2 class="page-title">{{ pageTitle }}</h2>
+          <h1 class="page-title">{{ pageTitle }}</h1>
         </div>
         <div class="header-right">
           <el-dropdown @command="handleLocaleChange" trigger="click">
@@ -38,16 +68,23 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item v-for="option in localeOptions" :key="option.code" :command="option.code"
-                  :disabled="locale === option.code" :lang="option.code">{{ option.label }}</el-dropdown-item>
+                <el-dropdown-item
+                  v-for="option in localeOptions"
+                  :key="option.code"
+                  :command="option.code"
+                  :disabled="locale === option.code"
+                  :lang="option.code"
+                >
+                  {{ option.label }}
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
 
-          <el-dropdown @command="handleCommand">
+          <el-dropdown @command="handleCommand" trigger="click">
             <span class="header-user">
-              <span class="avatar">{{ avatarLetter }}</span>
-              {{ userStore.nickname || userStore.username || t('nav.admin') }}
+              <span class="avatar" aria-hidden="true">{{ avatarLetter }}</span>
+              <span class="user-name">{{ userStore.nickname || userStore.username || t('nav.admin') }}</span>
               <el-icon class="arrow"><ArrowDown /></el-icon>
             </span>
             <template #dropdown>
@@ -59,14 +96,15 @@
           </el-dropdown>
         </div>
       </el-header>
+
       <el-main class="layout-main">
         <router-view />
       </el-main>
     </el-container>
   </el-container>
 
-  <el-dialog v-model="passwordVisible" :title="t('nav.modifyPassword')" width="420px" append-to-body>
-    <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-width="120px">
+  <el-dialog v-model="passwordVisible" :title="t('nav.modifyPassword')" width="440px" append-to-body>
+    <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-position="top">
       <el-form-item :label="t('layout.oldPassword')" prop="oldPassword">
         <el-input v-model="passwordForm.oldPassword" type="password" show-password />
       </el-form-item>
@@ -93,7 +131,7 @@ import { useUserStore } from '@/stores/user'
 import { changePassword, getMe } from '@/api/auth'
 import { useI18n } from '@/locales'
 
-const sidebarWidth = '240px'
+const sidebarWidth = '236px'
 
 const route = useRoute()
 const router = useRouter()
@@ -195,63 +233,78 @@ async function submitPassword() {
 <style scoped>
 .layout-container {
   height: 100vh;
+  background: var(--cp-body-bg);
 }
 
 .layout-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--cp-sidebar-bg);
   overflow-x: hidden;
   overflow-y: auto;
-  transition: width 0.3s;
-  border-right: none;
+  border-right: 1px solid var(--np-on-sign-line);
+}
+
+.aside-topo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  color: var(--np-on-sign-line);
+  pointer-events: none;
 }
 
 .logo {
+  position: relative;
+  z-index: 1;
   height: 64px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: var(--cp-sidebar-logo-bg);
+  gap: 12px;
   padding: 0 20px;
+  border-bottom: 1px solid var(--np-on-sign-line);
+  flex-shrink: 0;
 }
 
-.logo-icon {
-  width: 36px;
-  height: 36px;
-  background: var(--np-on-sign);
-  border-radius: var(--np-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 18px;
-  color: var(--np-sign);
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  color: var(--np-on-sign);
   flex-shrink: 0;
-  letter-spacing: -0.5px;
 }
 
 .logo-text {
   color: var(--np-on-sign);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--np-text-lg);
+  font-weight: 700;
   white-space: nowrap;
-  letter-spacing: 0.5px;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .layout-aside :deep(.el-menu) {
+  position: relative;
+  z-index: 1;
   border-right: none;
   background: transparent;
-  padding: 8px;
+  padding: 16px 12px;
 }
 
 .layout-aside :deep(.el-menu-item) {
+  position: relative;
   height: 44px;
   line-height: 44px;
   margin-bottom: 4px;
-  border-radius: var(--cp-radius-md);
+  padding: 0 14px;
+  border-radius: var(--cp-radius-sm);
   color: var(--cp-sidebar-text);
-  transition: all 0.2s;
-  font-size: 14px;
+  font-size: var(--np-text-md);
+  font-weight: 500;
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease);
 }
 
 .layout-aside :deep(.el-menu-item:hover) {
@@ -261,12 +314,29 @@ async function submitPassword() {
 
 .layout-aside :deep(.el-menu-item.is-active) {
   background: var(--cp-sidebar-active);
-  color: var(--np-on-brand);
+  color: var(--np-on-sign);
+  font-weight: 600;
+}
+
+.layout-aside :deep(.el-menu-item.is-active)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--cp-sign-accent);
 }
 
 .layout-aside :deep(.el-menu-item .el-icon) {
   font-size: 18px;
-  margin-right: 8px;
+  margin-right: 10px;
+}
+
+.layout-shell {
+  min-width: 0;
+  background: var(--cp-body-bg);
 }
 
 .layout-header {
@@ -274,87 +344,111 @@ async function submitPassword() {
   align-items: center;
   justify-content: space-between;
   background: var(--cp-header-bg);
-  box-shadow: var(--cp-header-shadow);
+  border-bottom: 1px solid var(--cp-border);
   z-index: 1;
   height: 64px;
-  padding: 0 24px;
+  padding: 0 28px;
+  flex-shrink: 0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .header-right {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .page-title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--np-text-xl);
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--cp-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-action-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 36px;
   cursor: pointer;
   color: var(--cp-text-secondary);
-  font-size: 13px;
-  padding: 6px 10px;
-  border-radius: var(--cp-radius-md);
-  transition: all 0.2s;
+  font-size: var(--np-text-sm);
+  font-weight: 500;
+  padding: 0 12px;
+  border-radius: var(--cp-radius-sm);
   border: 1px solid var(--cp-border);
+  background: var(--cp-card-bg);
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease),
+    border-color var(--np-duration-fast) var(--np-ease);
 }
 
 .header-action-btn:hover {
-  background: var(--cp-body-bg);
-  color: var(--cp-primary);
-  border-color: var(--cp-primary-light);
+  background: var(--cp-surface-subtle);
+  color: var(--cp-text-primary);
+  border-color: var(--cp-line-strong);
 }
 
 .header-user {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  height: 36px;
   cursor: pointer;
-  color: var(--cp-text-secondary);
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: var(--cp-radius-md);
-  transition: all 0.2s;
+  color: var(--cp-text-primary);
+  font-size: var(--np-text-sm);
+  font-weight: 500;
+  padding: 0 10px 0 4px;
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid transparent;
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    border-color var(--np-duration-fast) var(--np-ease);
 }
 
 .header-user:hover {
-  background: var(--cp-body-bg);
-  color: var(--cp-text-primary);
+  background: var(--cp-surface-subtle);
+  border-color: var(--cp-border);
+}
+
+.user-name {
+  white-space: nowrap;
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--cp-primary);
-  color: var(--np-on-brand);
-  display: flex;
+  background: var(--cp-sidebar-bg);
+  color: var(--np-on-sign);
+  border: 1px solid var(--cp-sign-accent);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--np-text-sm);
+  flex-shrink: 0;
 }
 
 .arrow {
-  font-size: 12px;
-  transition: transform 0.2s;
+  font-size: var(--np-text-sm);
+  color: var(--cp-text-muted);
+  transition: transform var(--np-duration-fast) var(--np-ease);
 }
 
 .layout-main {
   background-color: var(--cp-body-bg);
   overflow-y: auto;
-  padding: 24px;
+  padding: 24px 28px;
 }
 </style>

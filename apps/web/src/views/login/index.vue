@@ -1,50 +1,124 @@
 <template>
-  <div class="login">
-    <div class="login-lang-switch">
-      <el-dropdown @command="handleLocaleChange" trigger="click">
-        <span class="lang-btn">
-          <el-icon><Operation /></el-icon>
-          <span>{{ currentLocaleLabel }}</span>
-        </span>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item v-for="option in localeOptions" :key="option.code" :command="option.code"
-              :disabled="locale === option.code" :lang="option.code">{{ option.label }}</el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
+  <div class="login-shell">
+    <section class="login-signboard">
+      <svg class="signboard-topo" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+        <path d="M-80 120C120 70 290 210 490 155C640 112 730 20 880 75" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 210C105 155 275 295 480 235C635 190 735 100 880 160" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 305C115 245 295 385 505 320C660 272 745 190 880 255" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 410C125 350 315 480 520 415C675 365 755 290 880 355" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 525C130 465 325 585 535 520C685 474 760 405 880 465" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 645C135 585 330 695 545 630C695 585 770 525 880 580" stroke="currentColor" stroke-width="1" />
+        <path d="M-80 770C140 710 345 815 565 750C710 708 775 655 880 705" stroke="currentColor" stroke-width="1" />
+      </svg>
 
-    <div class="login-brand">
-      <span class="brand-icon">P</span>
-      <h1 class="title">{{ siteName || t('login.brandTitle') }}</h1>
-      <p v-if="siteName" class="subtitle">{{ t('login.brandTitle') }}</p>
-    </div>
-    <div class="login-card">
-      <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
-        <el-form-item prop="username">
-          <el-input v-model="loginForm.username" size="large" auto-complete="off" :placeholder="t('login.username')">
-            <template #prefix><el-icon><User /></el-icon></template>
-          </el-input>
-        </el-form-item>
-        <el-form-item prop="password">
-          <el-input v-model="loginForm.password" size="large" type="password" auto-complete="off"
-            :placeholder="t('login.password')" show-password @keyup.enter="handleLogin">
-            <template #prefix><el-icon><Lock /></el-icon></template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button size="large" type="primary" style="width: 100%; border-radius: 8px; height: 44px; font-size: 15px" :loading="loading"
-            @click="handleLogin">
-            <span v-if="!loading">{{ t('login.loginBtn') }}</span>
-            <span v-else>{{ t('login.loggingIn') }}</span>
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-    <div class="login-footer">
-      <span>{{ t('login.footer') }}</span>
-    </div>
+      <div class="signboard-top">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path
+            d="M6 30V15C6 9.477 10.477 5 16 5h4c5.523 0 10 4.477 10 10v15"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            d="M4 30h28"
+            stroke="var(--cp-sign-accent)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            d="M14 25V12.5h5a4.25 4.25 0 0 1 0 8.5h-5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="signboard-center">
+        <h1 class="signboard-title">{{ siteName || t('login.brandTitle') }}</h1>
+        <p v-if="siteName" class="signboard-subtitle">{{ t('login.brandTitle') }}</p>
+      </div>
+
+      <footer class="signboard-footer">
+        <span>{{ t('login.footer') }}</span>
+      </footer>
+    </section>
+
+    <section class="login-workspace">
+      <div class="workspace-header">
+        <el-dropdown @command="handleLocaleChange" trigger="click">
+          <span class="lang-btn">
+            <el-icon><Operation /></el-icon>
+            <span>{{ currentLocaleLabel }}</span>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-for="option in localeOptions"
+                :key="option.code"
+                :command="option.code"
+                :disabled="locale === option.code"
+                :lang="option.code"
+              >
+                {{ option.label }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+
+      <div class="workspace-body">
+        <div class="login-panel">
+          <h2 class="panel-title">{{ t('login.pageTitle') }}</h2>
+          <el-form
+            ref="loginRef"
+            :model="loginForm"
+            :rules="loginRules"
+            label-position="top"
+            class="login-form"
+          >
+            <el-form-item :label="t('login.username')" prop="username">
+              <el-input
+                v-model="loginForm.username"
+                size="large"
+                auto-complete="off"
+                :placeholder="t('login.username')"
+              >
+                <template #prefix><el-icon><User /></el-icon></template>
+              </el-input>
+            </el-form-item>
+
+            <el-form-item :label="t('login.password')" prop="password">
+              <el-input
+                v-model="loginForm.password"
+                size="large"
+                type="password"
+                auto-complete="off"
+                :placeholder="t('login.password')"
+                show-password
+                @keyup.enter="handleLogin"
+              >
+                <template #prefix><el-icon><Lock /></el-icon></template>
+              </el-input>
+            </el-form-item>
+
+            <el-form-item class="submit-item">
+              <el-button
+                size="large"
+                type="primary"
+                class="submit-btn"
+                :loading="loading"
+                @click="handleLogin"
+              >
+                <span v-if="!loading">{{ t('login.loginBtn') }}</span>
+                <span v-else>{{ t('login.loggingIn') }}</span>
+              </el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -88,99 +162,187 @@ async function handleLogin() {
 </script>
 
 <style scoped>
-/* The login screen is the park's entrance sign: flat signboard ground,
-   cream lettering, one plain form card. */
-.login {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: var(--np-space-5);
+.login-shell {
+  display: grid;
+  grid-template-columns: 52fr 48fr;
   min-height: 100vh;
-  padding: var(--np-space-6) var(--np-space-4);
-  background: var(--np-sign);
-  position: relative;
+  background: var(--cp-body-bg);
 }
 
-.login-lang-switch {
+.login-signboard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 56px;
+  background: var(--np-sign);
+  color: var(--np-on-sign);
+}
+
+.signboard-topo {
   position: absolute;
-  top: 24px;
-  right: 24px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--np-on-sign-line);
+  pointer-events: none;
+}
+
+.signboard-top,
+.signboard-center,
+.signboard-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  color: var(--np-on-sign);
+  display: block;
+}
+
+.signboard-center {
+  max-width: 520px;
+  margin: auto 0;
+  padding: 48px 0;
+}
+
+.signboard-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--np-on-sign);
+  text-wrap: balance;
+}
+
+.signboard-subtitle {
+  margin: 16px 0 0;
+  font-size: var(--np-text-md);
+  line-height: 1.5;
+  color: var(--np-on-sign-muted);
+}
+
+.signboard-footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--np-on-sign-line);
+  font-size: var(--np-text-sm);
+  color: var(--np-on-sign-muted);
+}
+
+.login-workspace {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px 48px;
+  background: var(--np-paper);
+}
+
+.workspace-header {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .lang-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 36px;
   cursor: pointer;
-  color: var(--np-on-sign);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  border: 1px solid var(--np-on-sign-line);
-  transition: background 0.15s;
+  color: var(--cp-text-secondary);
+  background: var(--cp-card-bg);
+  padding: 0 14px;
+  border-radius: var(--cp-radius-sm);
+  font-size: var(--np-text-sm);
+  font-weight: 500;
+  border: 1px solid var(--cp-border);
+  transition: background-color var(--np-duration-fast) var(--np-ease),
+    border-color var(--np-duration-fast) var(--np-ease),
+    color var(--np-duration-fast) var(--np-ease);
 }
 
 .lang-btn:hover {
-  background: var(--np-on-sign-wash);
+  background: var(--cp-surface-subtle);
+  border-color: var(--cp-line-strong);
+  color: var(--cp-text-primary);
 }
 
-.login-brand {
-  text-align: center;
-}
-
-.brand-icon {
-  display: inline-flex;
+.workspace-body {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--np-radius-md);
-  background: var(--np-on-sign);
-  color: var(--np-sign);
-  font-size: 30px;
-  font-weight: 800;
-  margin-bottom: var(--np-space-4);
+  padding: 32px 0;
 }
 
-.title {
-  margin: 0;
-  font-size: var(--np-text-xl);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--np-on-sign);
-  text-wrap: balance;
-}
-
-.subtitle {
-  margin: var(--np-space-2) 0 0;
-  font-size: var(--np-text-sm);
-  letter-spacing: 0.08em;
-  color: var(--np-on-sign-muted);
-}
-
-.login-card {
+.login-panel {
   width: 100%;
   max-width: 380px;
-  background: var(--np-surface);
-  border-radius: var(--np-radius-lg);
 }
 
-.login-form {
-  padding: 28px 28px 8px;
+.panel-title {
+  margin: 0 0 28px;
+  font-size: var(--np-text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--cp-text-primary);
+}
+
+.login-form :deep(.el-form-item) {
+  margin-bottom: 20px;
+}
+
+.login-form :deep(.el-form-item__label) {
+  font-size: var(--np-text-sm);
+  font-weight: 600;
+  color: var(--cp-text-secondary);
+  padding-bottom: 6px;
+  line-height: 1.4;
 }
 
 .login-form :deep(.el-input__wrapper) {
-  border-radius: var(--np-radius-md);
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--cp-radius-md);
+  background: var(--cp-card-bg);
 }
 
-.login-footer {
-  position: fixed;
-  bottom: 20px;
+.login-form :deep(.el-input__inner) {
+  font-size: var(--np-text-md);
+}
+
+.submit-item {
+  margin-top: 28px;
+  margin-bottom: 0;
+}
+
+.submit-btn {
   width: 100%;
-  text-align: center;
-  color: var(--np-on-sign-muted);
-  opacity: 0.7;
-  font-size: 12px;
+  height: 46px;
+  border-radius: var(--cp-radius-md);
+  font-size: var(--np-text-md);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-signboard {
+    padding: 32px 28px;
+    gap: 24px;
+  }
+
+  .signboard-center {
+    padding: 12px 0;
+  }
+
+  .login-workspace {
+    padding: 24px 24px 48px;
+  }
 }
 </style>

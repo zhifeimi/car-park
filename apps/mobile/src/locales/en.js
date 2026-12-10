@@ -55,6 +55,7 @@ export default {
     notice2: 'at the entrance',
     park: 'Parking Lot',
     cancelBooking: 'Cancel Booking',
+    goBook: 'Book a Space',
     noRecord: 'No booking record found. Please book first.',
     bookingDate: 'Booking Date',
     carPlate: 'License Plate',
